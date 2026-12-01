@@ -390,7 +390,7 @@ private fun SubscriptionActionsCard(
         }
         Spacer(Modifier.height(6.dp))
         FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            TextButton(onClick = onTerms, modifier = Modifier.heightIn(min = 48.dp)) { Text("Terms of Service") }
+            TextButton(onClick = onOpenTerms, modifier = Modifier.heightIn(min = 48.dp)) { Text("Terms of Service") }
             TextButton(onClick = onOpenPrivacy, modifier = Modifier.heightIn(min = 48.dp)) { Text("Privacy Policy") }
         }
     }

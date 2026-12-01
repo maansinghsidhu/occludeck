@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -174,60 +175,85 @@ private fun StudioEditorColumn(
         if (bmp == null) {
             item { EmptyStudioPrompt() }
         } else {
-            item {
-                StudioToolbar(
-                    state = state,
-                    zoomScale = zoomScale,
-                    onToggleDraw = { controller.onMaskAction(StudioMaskAction.SetDrawMode(it)) },
-                    onResetZoom = {
-                        zoomScale = 1f
-                        panX = 0f
-                        panY = 0f
-                    },
-                    onToggleHideAll = { controller.onMaskAction(StudioMaskAction.SetHideAll(!state.hideAll)) },
-                    onUndo = { controller.onMaskAction(StudioMaskAction.Undo) },
-                    onAutoOcclude = {
-                        if (state.tier == AppTier.PRO) controller.runAutoOcclude() else onProBlocked()
-                    },
-                )
-            }
-            item {
-                InteractiveOcclusionEditorCanvas(
-                    bitmap = bmp,
-                    masks = state.masks,
-                    selectedMaskId = state.selectedMaskId,
-                    drawMode = state.drawMode,
-                    hideAll = state.hideAll,
-                    zoomScale = zoomScale,
-                    panOffset = panOffset,
-                    onTransform = { z, p ->
-                        zoomScale = z
-                        panX = p.x
-                        panY = p.y
-                    },
-                    onSelectMask = { controller.onMaskAction(StudioMaskAction.Select(it)) },
-                    onAddMask = { controller.onMaskAction(StudioMaskAction.Add(it)) },
-                    onUpdateMask = { controller.onMaskAction(StudioMaskAction.Update(it)) },
-                )
-            }
-            item {
-                MaskInspectorCard(
-                    state = state,
-                    onSelectMask = { controller.onMaskAction(StudioMaskAction.Select(it)) },
-                    onUpdateMask = { controller.onMaskAction(StudioMaskAction.Update(it)) },
-                    onDeleteSelected = { controller.onMaskAction(StudioMaskAction.DeleteSelected) },
-                    onClearAll = { controller.onMaskAction(StudioMaskAction.ClearAll) },
-                )
-            }
-            item {
-                SaveOcclusionCard(
-                    state = state,
-                    onTitleChange = { controller.onMaskAction(StudioMaskAction.SetTitle(it)) },
-                    onSelectDeck = { controller.onMaskAction(StudioMaskAction.SelectDeck(it)) },
-                    onSave = { controller.saveCards { onSaved() } },
-                )
-            }
+            studioLoadedItems(
+                bmp = bmp,
+                state = state,
+                controller = controller,
+                zoomScale = zoomScale,
+                panOffset = panOffset,
+                onResetZoom = {
+                    zoomScale = 1f
+                    panX = 0f
+                    panY = 0f
+                },
+                onTransform = { z, p ->
+                    zoomScale = z
+                    panX = p.x
+                    panY = p.y
+                },
+                onProBlocked = onProBlocked,
+                onSaved = onSaved,
+            )
         }
+    }
+}
+
+@Suppress("LongParameterList")
+private fun LazyListScope.studioLoadedItems(
+    bmp: android.graphics.Bitmap,
+    state: OcclusionStudioUiState,
+    controller: OcclusionStudioViewModel,
+    zoomScale: Float,
+    panOffset: Offset,
+    onResetZoom: () -> Unit,
+    onTransform: (Float, Offset) -> Unit,
+    onProBlocked: () -> Unit,
+    onSaved: () -> Unit,
+) {
+    item {
+        StudioToolbar(
+            state = state,
+            zoomScale = zoomScale,
+            onToggleDraw = { controller.onMaskAction(StudioMaskAction.SetDrawMode(it)) },
+            onResetZoom = onResetZoom,
+            onToggleHideAll = { controller.onMaskAction(StudioMaskAction.SetHideAll(!state.hideAll)) },
+            onUndo = { controller.onMaskAction(StudioMaskAction.Undo) },
+            onAutoOcclude = {
+                if (state.tier == AppTier.PRO) controller.runAutoOcclude() else onProBlocked()
+            },
+        )
+    }
+    item {
+        InteractiveOcclusionEditorCanvas(
+            bitmap = bmp,
+            masks = state.masks,
+            selectedMaskId = state.selectedMaskId,
+            drawMode = state.drawMode,
+            hideAll = state.hideAll,
+            zoomScale = zoomScale,
+            panOffset = panOffset,
+            onTransform = onTransform,
+            onSelectMask = { controller.onMaskAction(StudioMaskAction.Select(it)) },
+            onAddMask = { controller.onMaskAction(StudioMaskAction.Add(it)) },
+            onUpdateMask = { controller.onMaskAction(StudioMaskAction.Update(it)) },
+        )
+    }
+    item {
+        MaskInspectorCard(
+            state = state,
+            onSelectMask = { controller.onMaskAction(StudioMaskAction.Select(it)) },
+            onUpdateMask = { controller.onMaskAction(StudioMaskAction.Update(it)) },
+            onDeleteSelected = { controller.onMaskAction(StudioMaskAction.DeleteSelected) },
+            onClearAll = { controller.onMaskAction(StudioMaskAction.ClearAll) },
+        )
+    }
+    item {
+        SaveOcclusionCard(
+            state = state,
+            onTitleChange = { controller.onMaskAction(StudioMaskAction.SetTitle(it)) },
+            onSelectDeck = { controller.onMaskAction(StudioMaskAction.SelectDeck(it)) },
+            onSave = { controller.saveCards { onSaved() } },
+        )
     }
 }
 

@@ -101,14 +101,15 @@ private object Routes {
     fun snapNotes(deckId: Long? = null): String = "snap?deckId=${deckId ?: -1L}"
 }
 
+private class StudioControllers(val studio: OcclusionStudioViewModel, val snap: SnapNotesViewModel)
+
 private class AppControllers(
     val desk: DeskViewModel,
     val study: StudyViewModel,
-    val studio: OcclusionStudioViewModel,
-    val snap: SnapNotesViewModel,
     val stats: StatsViewModel,
     val settings: SettingsViewModel,
     val auth: AuthViewModel,
+    val studioPack: StudioControllers,
 )
 
 @Composable
@@ -134,7 +135,7 @@ private fun rememberAppControllers(container: AppContainer): AppControllers {
     val settings: SettingsViewModel = viewModel(key = "settings_$scopeKey") { SettingsViewModel(container) }
     val auth: AuthViewModel = viewModel(key = "auth_$scopeKey") { AuthViewModel(container) }
     return remember(desk, study, studio, snap, stats, settings, auth) {
-        AppControllers(desk, study, studio, snap, stats, settings, auth)
+        AppControllers(desk, study, stats, settings, auth, StudioControllers(studio, snap))
     }
 }
 
@@ -351,7 +352,7 @@ private fun NavGraphBuilder.secondaryStudioRoutes(
         val deckId = entry.arguments?.getLong("deckId")?.takeIf { it >= 0L }
         val img = entry.arguments?.getString("image")?.takeIf { it.isNotBlank() }
         OcclusionStudioScreen(
-            controller = controllers.studio,
+            controller = controllers.studioPack.studio,
             imageStore = container.images,
             initialDeckId = deckId,
             initialImagePath = img,
@@ -371,7 +372,7 @@ private fun NavGraphBuilder.secondaryStudioRoutes(
         ),
     ) { entry ->
         SnapNotesScreen(
-            controller = controllers.snap,
+            controller = controllers.studioPack.snap,
             imageStore = container.images,
             initialDeckId = entry.arguments?.getLong("deckId")?.takeIf { it >= 0L },
             onBack = { navController.safePopBackStack() },

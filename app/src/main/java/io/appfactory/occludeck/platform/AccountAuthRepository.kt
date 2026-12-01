@@ -71,6 +71,4 @@ interface AccountAuthRepository {
     suspend fun deleteAccount(): Result<DeleteAccountOutcome>
 
     suspend fun signOut()
-
-    suspend fun signIn(activity: Activity? = null): Result<AccountState.SignedIn> = signInWithGoogle(activity)
 }

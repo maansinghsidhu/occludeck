@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -269,12 +270,7 @@ fun InteractiveOcclusionEditorCanvas(
                 },
             )
 
-    val editorA11y =
-        if (drawMode) {
-            "Occlusion diagram editor with ${masks.size} mask(s). Drag to draw or move boxes."
-        } else {
-            "Occlusion diagram editor in zoom mode with ${masks.size} mask(s)."
-        }
+    val editorA11y = editorCanvasA11y(drawMode, masks.size)
 
     Box(
         modifier =
@@ -286,29 +282,61 @@ fun InteractiveOcclusionEditorCanvas(
             .semantics { contentDescription = editorA11y }
             .then(gestureMod),
     ) {
-        Canvas(
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = zoomScale
-                    scaleY = zoomScale
-                    translationX = panOffset.x
-                    translationY = panOffset.y
-                },
-        ) {
-            drawImage(
-                image = imageBitmap,
-                dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
-            )
-            drawEditorMasks(
-                masks = masks,
-                selectedMaskId = selectedMaskId,
-                style = EditorMaskStyle(hideAll, CrimsonHighlight, ArchivalInk, textMeasurer),
-            )
-            drawDraftRect(draftStart, draftEnd, CrimsonHighlight)
-        }
+        EditorDiagramCanvas(
+            imageBitmap = imageBitmap,
+            masks = masks,
+            selectedMaskId = selectedMaskId,
+            hideAll = hideAll,
+            zoomScale = zoomScale,
+            panOffset = panOffset,
+            draftStart = draftStart,
+            draftEnd = draftEnd,
+            textMeasurer = textMeasurer,
+        )
     }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun EditorDiagramCanvas(
+    imageBitmap: ImageBitmap,
+    masks: List<OcclusionMask>,
+    selectedMaskId: Int?,
+    hideAll: Boolean,
+    zoomScale: Float,
+    panOffset: Offset,
+    draftStart: Offset?,
+    draftEnd: Offset?,
+    textMeasurer: TextMeasurer,
+) {
+    Canvas(
+        modifier =
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                scaleX = zoomScale
+                scaleY = zoomScale
+                translationX = panOffset.x
+                translationY = panOffset.y
+            },
+    ) {
+        drawImage(
+            image = imageBitmap,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+        )
+        drawEditorMasks(
+            masks = masks,
+            selectedMaskId = selectedMaskId,
+            style = EditorMaskStyle(hideAll, CrimsonHighlight, ArchivalInk, textMeasurer),
+        )
+        drawDraftRect(draftStart, draftEnd, CrimsonHighlight)
+    }
+}
+
+private fun editorCanvasA11y(drawMode: Boolean, maskCount: Int): String = if (drawMode) {
+    "Occlusion diagram editor with $maskCount mask(s). Drag to draw or move boxes."
+} else {
+    "Occlusion diagram editor in zoom mode with $maskCount mask(s)."
 }
 
 private fun Modifier.editorPanModifier(

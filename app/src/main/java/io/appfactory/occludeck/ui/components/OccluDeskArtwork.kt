@@ -14,6 +14,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,21 +53,7 @@ fun OccluDeskHeroIllustration(modifier: Modifier = Modifier) {
         val top = (h - cardH) * 0.52f
         val corner = CornerRadius(12.dp.toPx(), 12.dp.toPx())
 
-        rotate(degrees = -5.5f, pivot = Offset(w * 0.5f, h * 0.5f)) {
-            drawRoundRect(
-                color = deck.desk,
-                topLeft = Offset(left - 8.dp.toPx(), top + 4.dp.toPx()),
-                size = Size(cardW, cardH),
-                cornerRadius = corner,
-            )
-            drawRoundRect(
-                color = outline,
-                topLeft = Offset(left - 8.dp.toPx(), top + 4.dp.toPx()),
-                size = Size(cardW, cardH),
-                cornerRadius = corner,
-                style = Stroke(width = 1.2.dp.toPx()),
-            )
-        }
+        drawTiltedBackCard(deck.desk, outline, Offset(left, top), Size(cardW, cardH), corner, Offset(w * 0.5f, h * 0.5f))
 
         drawRoundRect(color = deck.card, topLeft = Offset(left, top), size = Size(cardW, cardH), cornerRadius = corner)
         drawRoundRect(
@@ -108,6 +96,28 @@ fun OccluDeskHeroIllustration(modifier: Modifier = Modifier) {
                 maskTopLeft.x + (maskW - glyph.size.width) / 2f,
                 maskTopLeft.y + (maskH - glyph.size.height) / 2f,
             ),
+        )
+    }
+}
+
+@Suppress("LongParameterList")
+private fun DrawScope.drawTiltedBackCard(
+    fill: Color,
+    outline: Color,
+    topLeft: Offset,
+    cardSize: Size,
+    corner: CornerRadius,
+    pivot: Offset,
+) {
+    rotate(degrees = -5.5f, pivot = pivot) {
+        val shifted = Offset(topLeft.x - 8.dp.toPx(), topLeft.y + 4.dp.toPx())
+        drawRoundRect(color = fill, topLeft = shifted, size = cardSize, cornerRadius = corner)
+        drawRoundRect(
+            color = outline,
+            topLeft = shifted,
+            size = cardSize,
+            cornerRadius = corner,
+            style = Stroke(width = 1.2.dp.toPx()),
         )
     }
 }
