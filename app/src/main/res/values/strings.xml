@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OccluDeck</string>
+    <string name="widget_label">OccluDeck review</string>
+    <string name="widget_description">Flip and grade due flashcards from your home screen.</string>
+    <string name="shortcut_study_short">Study due</string>
+    <string name="shortcut_study_long">Study all due cards</string>
+    <string name="shortcut_diagram_short">New diagram</string>
+    <string name="shortcut_diagram_long">Occlude a new diagram</string>
+</resources>

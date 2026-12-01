@@ -1,0 +1,495 @@
+package io.appfactory.occludeck.ui.screens.studio
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.PanTool
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.ZoomOutMap
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.domain.model.OcclusionMask
+import io.appfactory.occludeck.platform.AppTier
+import io.appfactory.occludeck.platform.DemoDiagram
+import io.appfactory.occludeck.platform.DemoDiagrams
+import io.appfactory.occludeck.platform.ImageStore
+import io.appfactory.occludeck.ui.components.CameraCaptureDialog
+import io.appfactory.occludeck.ui.components.IndexCard
+import io.appfactory.occludeck.ui.components.InteractiveOcclusionEditorCanvas
+import io.appfactory.occludeck.ui.components.SectionLabel
+
+@Suppress("LongParameterList")
+@Composable
+fun OcclusionStudioScreen(
+    controller: OcclusionStudioViewModel,
+    imageStore: ImageStore,
+    initialDeckId: Long?,
+    initialImagePath: String?,
+    onBack: () -> Unit,
+    onSaved: () -> Unit,
+    onOpenProSettings: () -> Unit,
+    onShowMessage: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by controller.state.collectAsStateWithLifecycle()
+    var showCamera by remember { mutableStateOf(false) }
+    var showProDialog by remember { mutableStateOf(false) }
+
+    val photoPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) controller.importUri(uri)
+        }
+
+    LaunchedEffect(initialDeckId) { controller.onMaskAction(StudioMaskAction.SelectDeck(initialDeckId)) }
+    LaunchedEffect(initialImagePath) {
+        if (!initialImagePath.isNullOrBlank() && state.imagePath != initialImagePath) {
+            controller.loadImagePath(initialImagePath)
+        }
+    }
+    LaunchedEffect(state.statusMessage) {
+        state.statusMessage?.let {
+            onShowMessage(it)
+            controller.clearStatus()
+        }
+    }
+
+    StudioEditorColumn(
+        state = state,
+        controller = controller,
+        onBack = onBack,
+        onCamera = { showCamera = true },
+        onGallery = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onProBlocked = { showProDialog = true },
+        onSaved = onSaved,
+        modifier = modifier,
+    )
+
+    StudioDialogs(
+        showCamera = showCamera,
+        showProDialog = showProDialog,
+        imageStore = imageStore,
+        onCaptured = { path ->
+            showCamera = false
+            controller.loadImagePath(path)
+        },
+        onDismissCamera = { showCamera = false },
+        onDismissPro = { showProDialog = false },
+        onOpenSettings = {
+            showProDialog = false
+            onOpenProSettings()
+        },
+    )
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun StudioEditorColumn(
+    state: OcclusionStudioUiState,
+    controller: OcclusionStudioViewModel,
+    onBack: () -> Unit,
+    onCamera: () -> Unit,
+    onGallery: () -> Unit,
+    onProBlocked: () -> Unit,
+    onSaved: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var zoomScale by remember { mutableFloatStateOf(1f) }
+    var panOffset by remember { mutableStateOf(Offset.Zero) }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { StudioHeader(onBack = onBack, maskCount = state.masks.size) }
+        if (state.busy) item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+        item {
+            SourcePickerRow(
+                onCamera = onCamera,
+                onGallery = onGallery,
+                onSelectDemo = {
+                    zoomScale = 1f
+                    panOffset = Offset.Zero
+                    controller.loadDemo(it)
+                },
+            )
+        }
+        val bmp = state.bitmap
+        if (bmp == null) {
+            item { EmptyStudioPrompt() }
+        } else {
+            item {
+                StudioToolbar(
+                    state = state,
+                    zoomScale = zoomScale,
+                    onToggleDraw = { controller.onMaskAction(StudioMaskAction.SetDrawMode(it)) },
+                    onResetZoom = {
+                        zoomScale = 1f
+                        panOffset = Offset.Zero
+                    },
+                    onToggleHideAll = { controller.onMaskAction(StudioMaskAction.SetHideAll(!state.hideAll)) },
+                    onUndo = { controller.onMaskAction(StudioMaskAction.Undo) },
+                    onAutoOcclude = {
+                        if (state.tier == AppTier.PRO) controller.runAutoOcclude() else onProBlocked()
+                    },
+                )
+            }
+            item {
+                InteractiveOcclusionEditorCanvas(
+                    bitmap = bmp,
+                    masks = state.masks,
+                    selectedMaskId = state.selectedMaskId,
+                    drawMode = state.drawMode,
+                    hideAll = state.hideAll,
+                    zoomScale = zoomScale,
+                    panOffset = panOffset,
+                    onTransform = { z, p ->
+                        zoomScale = z
+                        panOffset = p
+                    },
+                    onSelectMask = { controller.onMaskAction(StudioMaskAction.Select(it)) },
+                    onAddMask = { controller.onMaskAction(StudioMaskAction.Add(it)) },
+                    onUpdateMask = { controller.onMaskAction(StudioMaskAction.Update(it)) },
+                )
+            }
+            item {
+                MaskInspectorCard(
+                    state = state,
+                    onSelectMask = { controller.onMaskAction(StudioMaskAction.Select(it)) },
+                    onUpdateMask = { controller.onMaskAction(StudioMaskAction.Update(it)) },
+                    onDeleteSelected = { controller.onMaskAction(StudioMaskAction.DeleteSelected) },
+                    onClearAll = { controller.onMaskAction(StudioMaskAction.ClearAll) },
+                )
+            }
+            item {
+                SaveOcclusionCard(
+                    state = state,
+                    onTitleChange = { controller.onMaskAction(StudioMaskAction.SetTitle(it)) },
+                    onSelectDeck = { controller.onMaskAction(StudioMaskAction.SelectDeck(it)) },
+                    onSave = { controller.saveCards { onSaved() } },
+                )
+            }
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun StudioDialogs(
+    showCamera: Boolean,
+    showProDialog: Boolean,
+    imageStore: ImageStore,
+    onCaptured: (String) -> Unit,
+    onDismissCamera: () -> Unit,
+    onDismissPro: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    if (showCamera) {
+        CameraCaptureDialog(
+            imageStore = imageStore,
+            title = "Snap Diagram",
+            onCaptured = onCaptured,
+            onDismiss = onDismissCamera,
+        )
+    }
+    if (showProDialog) {
+        AutoOccludeProDialog(onDismiss = onDismissPro, onOpenSettings = onOpenSettings)
+    }
+}
+
+@Composable
+private fun StudioHeader(onBack: () -> Unit, maskCount: Int) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+            }
+            Column {
+                Text("Image Occlusion Studio", style = MaterialTheme.typography.headlineSmall)
+                Text("$maskCount mask(s) · drag boxes or pinch-zoom", style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourcePickerRow(onCamera: () -> Unit, onGallery: () -> Unit, onSelectDemo: (DemoDiagram) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            FilledTonalButton(onClick = onCamera, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Camera")
+            }
+        }
+        item {
+            FilledTonalButton(onClick = onGallery, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Gallery")
+            }
+        }
+        items(DemoDiagrams.all, key = { it.id }) { demo ->
+            OutlinedButton(onClick = { onSelectDemo(demo) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("Demo: ${demo.title}")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StudioToolbar(
+    state: OcclusionStudioUiState,
+    zoomScale: Float,
+    onToggleDraw: (Boolean) -> Unit,
+    onResetZoom: () -> Unit,
+    onToggleHideAll: () -> Unit,
+    onUndo: () -> Unit,
+    onAutoOcclude: () -> Unit,
+) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        FilterChip(
+            selected = state.drawMode,
+            onClick = { onToggleDraw(true) },
+            leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            label = { Text("Draw Box") },
+        )
+        FilterChip(
+            selected = !state.drawMode,
+            onClick = { onToggleDraw(false) },
+            leadingIcon = { Icon(Icons.Outlined.PanTool, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            label = { Text("Pinch Zoom") },
+        )
+        if (zoomScale > 1.05f) {
+            OutlinedButton(onClick = onResetZoom, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Outlined.ZoomOutMap, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("1.0x")
+            }
+        }
+        FilterChip(
+            selected = state.hideAll,
+            onClick = onToggleHideAll,
+            leadingIcon = {
+                Icon(
+                    if (state.hideAll) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+            },
+            label = { Text(if (state.hideAll) "Hide All" else "Hide One") },
+        )
+        IconButton(onClick = onUndo, enabled = state.undoStack.isNotEmpty(), modifier = Modifier.size(48.dp)) {
+            Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = "Undo mask")
+        }
+        Button(onClick = onAutoOcclude, modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(if (state.tier == AppTier.PRO) "Auto-Occlude" else "Auto-Occlude (Pro)")
+        }
+    }
+}
+
+@Composable
+private fun MaskInspectorCard(
+    state: OcclusionStudioUiState,
+    onSelectMask: (Int?) -> Unit,
+    onUpdateMask: (OcclusionMask) -> Unit,
+    onDeleteSelected: () -> Unit,
+    onClearAll: () -> Unit,
+) {
+    val selected = state.masks.firstOrNull { it.id == state.selectedMaskId }
+    IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SectionLabel("Masks (${state.masks.size})")
+            if (state.masks.isNotEmpty()) {
+                TextButton(onClick = onClearAll, modifier = Modifier.heightIn(min = 48.dp)) { Text("Clear All") }
+            }
+        }
+        if (state.masks.isEmpty()) {
+            Text(
+                "Drag on the diagram in Draw Box mode to mask labels, or run Auto-Occlude (Pro).",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(state.masks, key = { it.id }) { m ->
+                    FilterChip(
+                        selected = m.id == state.selectedMaskId,
+                        onClick = { onSelectMask(m.id) },
+                        label = {
+                            val suffix = m.label.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty()
+                            Text("#${m.id}$suffix")
+                        },
+                    )
+                }
+            }
+        }
+        if (selected != null) {
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = selected.label,
+                    onValueChange = { onUpdateMask(selected.copy(label = it)) },
+                    label = { Text("Answer label for #${selected.id}") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onDeleteSelected, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete mask #${selected.id}")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SaveOcclusionCard(
+    state: OcclusionStudioUiState,
+    onTitleChange: (String) -> Unit,
+    onSelectDeck: (Long) -> Unit,
+    onSave: () -> Unit,
+) {
+    var deckMenu by remember { mutableStateOf(false) }
+    val deckName = state.decks.firstOrNull { it.id == state.targetDeckId }?.name ?: "Diagrams"
+
+    IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
+        SectionLabel("Save Occlusion Set")
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = state.title,
+            onValueChange = onTitleChange,
+            label = { Text("Diagram title") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box {
+                OutlinedButton(onClick = { deckMenu = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Deck: $deckName")
+                }
+                DropdownMenu(expanded = deckMenu, onDismissRequest = { deckMenu = false }) {
+                    state.decks.forEach { d ->
+                        DropdownMenuItem(text = { Text(d.name) }, onClick = {
+                            deckMenu = false
+                            onSelectDeck(d.id)
+                        })
+                    }
+                }
+            }
+            Button(
+                onClick = onSave,
+                enabled = state.masks.isNotEmpty() && !state.busy,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Save ${state.masks.size} Card(s)")
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyStudioPrompt() {
+    IndexCard(modifier = Modifier.fillMaxWidth()) {
+        Text("Load a diagram to start occluding", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Snap a textbook diagram with Camera, pick from Gallery, share any screenshot into OccluDeck, " +
+                "or tap a built-in Demo Diagram above.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Composable
+private fun AutoOccludeProDialog(onDismiss: () -> Unit, onOpenSettings: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
+        title = { Text("One-Tap Auto-Occlusion (Pro)", style = MaterialTheme.typography.headlineSmall) },
+        text = {
+            Text(
+                "One-Tap Auto-Occlusion detects every text label and bounding box on anatomy, circuit, and map " +
+                    "diagrams completely offline. Toggle Pro Preview in Settings to unlock it today.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        confirmButton = {
+            Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open Settings") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Draw Manually") }
+        },
+    )
+}

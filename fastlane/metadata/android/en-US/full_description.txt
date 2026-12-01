@@ -1,0 +1,21 @@
+Master diagrams, formulas, and lecture notes with offline FSRS-5 spaced repetition and instant image occlusion — zero ads, zero tracking, and no account wall.
+Snap a textbook diagram, whiteboard, or screenshot to mask labels, turn notes into atomic active-recall flashcards, and keep full ownership with bidirectional Anki .apkg export.
+Engineered for medical, STEM, and language learners who want crisp paper-like focus anywhere — even in airplane mode.
+
+FREE FEATURES
+- FSRS-5 Spaced Repetition Engine: Research-backed Free Spaced Repetition Scheduler with retention curves, interval previews, and study streak heatmaps.
+- Image Occlusion Studio: Capture diagrams and lecture notes via CameraX or import any image, then draw masks with smooth pinch-zoom and Hide-All / Hide-One study modes.
+- Markdown, Offline LaTeX & Anki .apkg: Format rich cards with offline inline LaTeX math and import or export standard .apkg decks anytime with zero lock-in.
+- Native Android Superpowers: Flip and grade due cards directly from the Glance Home-Screen Review Widget, send any screenshot or photo straight into occlusion via the Android Share Target, and jump in with App Shortcuts ("Study due", "New diagram").
+- Tactile Index-Card Desk Design: Warm Alabaster light mode and Deep Graphite-Ink dark mode with ruled index lines, crimson occlusion masks, optional Material You accent chrome, and crisp card-flip haptics.
+
+PRO FEATURES (100% ON-DEVICE)
+- One-Tap Vision Diagram Auto-Occlusion: Automatically detect text labels and bounding boxes on anatomy, circuit, and map diagrams to generate interactive occlusion masks in one tap.
+- Snap-Notes-to-Atomic-Cards: Extract printed or handwritten notebook and whiteboard text into focused active-recall Q&A and Cloze cards — never bloated paragraph dumps.
+- Batch Multi-Page Deck Builder: Process 1 to 20 snapped lecture pages in a single background batch with automatic duplicate-card detection.
+- Offline Voice-Recall Grading: Speak your answers aloud during hands-free study sessions using local speech recognition and semantic similarity scoring.
+
+PRIVACY & OPEN SOURCE PROMISE
+- Zero ads, zero trackers, zero analytics, and zero mandatory sign-up — launches straight onto your Study Desk.
+- Open-source FOSS builds (F-Droid / IzzyOnDroid / GitHub Releases) declare zero internet permission and use Apache-2.0 Tesseract OCR; your decks, diagrams, and review history stay 100% on-device.
+- Google Play builds also default to offline local-only storage with bundled on-device ML Kit Text Recognition; Google Sign-In in Settings is strictly optional.

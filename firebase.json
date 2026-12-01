@@ -1,0 +1,13 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "OccluDeck",
+        "supportEmail": "maanindersinghsidhu@gmail.com",
+        "authorizedRedirectUris": [
+          "https://app6-occludeck.firebaseapp.com/__/auth/handler"
+        ]
+      }
+    }
+  }
+}
