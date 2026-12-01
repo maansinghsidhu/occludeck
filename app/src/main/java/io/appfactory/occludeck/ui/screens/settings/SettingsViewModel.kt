@@ -28,11 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-data class ReauthPromptState(
-    val providerKind: AuthProviderKind,
-    val message: String,
-    val errorMessage: String? = null,
-)
+data class ReauthPromptState(val providerKind: AuthProviderKind, val message: String, val errorMessage: String? = null)
 
 data class SettingsUiState(
     val tier: AppTier = AppTier.FREE,

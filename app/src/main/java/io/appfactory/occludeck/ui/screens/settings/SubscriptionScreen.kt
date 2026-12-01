@@ -53,12 +53,7 @@ import io.appfactory.occludeck.ui.components.OccluDeskHeroIllustration
 import io.appfactory.occludeck.ui.components.SectionLabel
 import io.appfactory.occludeck.ui.theme.DeckTheme
 
-private enum class BillingPlanOption(
-    val title: String,
-    val price: String,
-    val caption: String,
-    val badge: String?,
-) {
+private enum class BillingPlanOption(val title: String, val price: String, val caption: String, val badge: String?) {
     MONTHLY("Monthly", "$3.99 / mo", "Flexible month-to-month access", null),
     YEARLY("Annual", "$24.99 / yr", "Best value for exam & semester prep", "SAVE 48%"),
     LIFETIME("Lifetime", "$49.99 once", "Pay once, keep Pro forever", "ONE-TIME"),
