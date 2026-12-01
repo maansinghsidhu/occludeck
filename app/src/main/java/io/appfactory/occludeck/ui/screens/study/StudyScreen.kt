@@ -466,6 +466,7 @@ private fun StudyRatingBar(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StudyCompletePane(
     state: StudyUiState,

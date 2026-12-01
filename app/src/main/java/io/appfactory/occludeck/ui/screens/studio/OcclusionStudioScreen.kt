@@ -440,6 +440,7 @@ private fun MaskInspectorCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SaveOcclusionCard(
     state: OcclusionStudioUiState,
