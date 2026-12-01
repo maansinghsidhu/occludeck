@@ -1,8 +1,8 @@
 OccluDeck v1.0.0 — Initial Release
 
-- FSRS-5 spaced repetition engine with retention curves & streak heatmaps
+- FSRS-5 spaced repetition engine with retention curves & 84-day heatmaps
 - Manual & One-Tap Auto-Occlusion Studio with Hide-All / Hide-One modes
-- Markdown + offline LaTeX math and bidirectional Anki .apkg import/export
-- Snap-Notes-to-Atomic-Cards, Batch Builder (1-20 pages) & Offline Voice-Recall
+- Markdown + offline LaTeX math and Anki .apkg + JSON backup export
+- Snap-Notes-to-Atomic-Cards, Batch Builder (1-20 pages) & Voice-Recall
 - Glance home-screen review widget, Share Target & App Shortcuts
-- Tactile Index-Card Desk Material 3 theme (Alabaster & Graphite-Ink)
+- Tactile Index-Card Desk theme (System / Light / Dark) & optional Play sync

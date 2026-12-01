@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -34,7 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -50,11 +53,14 @@ import androidx.navigation.navArgument
 import io.appfactory.occludeck.AppContainer
 import io.appfactory.occludeck.LaunchIntentTarget
 import io.appfactory.occludeck.OccluDeckApplication
+import io.appfactory.occludeck.ui.screens.auth.AuthScreen
+import io.appfactory.occludeck.ui.screens.auth.AuthViewModel
 import io.appfactory.occludeck.ui.screens.desk.DeckDetailScreen
 import io.appfactory.occludeck.ui.screens.desk.DeskScreen
 import io.appfactory.occludeck.ui.screens.desk.DeskViewModel
 import io.appfactory.occludeck.ui.screens.settings.SettingsScreen
 import io.appfactory.occludeck.ui.screens.settings.SettingsViewModel
+import io.appfactory.occludeck.ui.screens.settings.SubscriptionScreen
 import io.appfactory.occludeck.ui.screens.stats.StatsScreen
 import io.appfactory.occludeck.ui.screens.stats.StatsViewModel
 import io.appfactory.occludeck.ui.screens.studio.OcclusionStudioScreen
@@ -77,6 +83,8 @@ private object Routes {
     const val STUDY = "study?deckId={deckId}"
     const val STATS = "stats"
     const val SETTINGS = "settings"
+    const val AUTH = "auth"
+    const val SUBSCRIPTION = "subscription"
     const val DECK_DETAIL = "deck/{deckId}?name={name}"
     const val STUDIO = "studio?deckId={deckId}&image={image}"
     const val SNAP_NOTES = "snap?deckId={deckId}"
@@ -100,6 +108,7 @@ private class AppControllers(
     val snap: SnapNotesViewModel,
     val stats: StatsViewModel,
     val settings: SettingsViewModel,
+    val auth: AuthViewModel,
 )
 
 @Composable
@@ -123,8 +132,9 @@ private fun rememberAppControllers(container: AppContainer): AppControllers {
         }
     val stats: StatsViewModel = viewModel(key = "stats_$scopeKey") { StatsViewModel(container) }
     val settings: SettingsViewModel = viewModel(key = "settings_$scopeKey") { SettingsViewModel(container) }
-    return remember(desk, study, studio, snap, stats, settings) {
-        AppControllers(desk, study, studio, snap, stats, settings)
+    val auth: AuthViewModel = viewModel(key = "auth_$scopeKey") { AuthViewModel(container) }
+    return remember(desk, study, studio, snap, stats, settings, auth) {
+        AppControllers(desk, study, studio, snap, stats, settings, auth)
     }
 }
 
@@ -163,7 +173,7 @@ fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null) {
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = { if (!wideLayout && showChrome) DeckBottomBar(currentRoute, navController) },
         ) { innerPadding ->
-            Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            Row(modifier = Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
                 if (wideLayout && showChrome) DeckNavRail(currentRoute, navController)
                 Box(modifier = Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                     OccluNavHost(
@@ -187,7 +197,7 @@ private fun DeckBottomBar(currentRoute: String, navController: NavHostController
                 selected = currentRoute.startsWith(tab.route),
                 onClick = { navController.navigateSingleTop(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label) },
+                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -204,7 +214,7 @@ private fun DeckNavRail(currentRoute: String, navController: NavHostController) 
                 selected = currentRoute.startsWith(tab.route),
                 onClick = { navController.navigateSingleTop(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label) },
+                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -220,6 +230,7 @@ private fun OccluNavHost(
 ) {
     NavHost(navController = navController, startDestination = Routes.DESK, modifier = modifier) {
         primaryTabRoutes(navController, controllers, showMessage)
+        accountAndPlanRoutes(navController, controllers, showMessage)
         secondaryStudioRoutes(navController, container, controllers, showMessage)
     }
 }
@@ -257,11 +268,42 @@ private fun NavGraphBuilder.primaryTabRoutes(
             initialDeckId = (entry.arguments?.getLong("deckId") ?: -1L).takeIf { it >= 0L },
             onGoToDesk = { navController.navigateSingleTop(Routes.DESK) },
             onGoToStats = { navController.navigateSingleTop(Routes.STATS) },
-            onOpenProSettings = { navController.navigateSingleTop(Routes.SETTINGS) },
+            onOpenProSettings = { navController.navigate(Routes.SUBSCRIPTION) },
         )
     }
     composable(Routes.STATS) { StatsScreen(controller = controllers.stats) }
-    composable(Routes.SETTINGS) { SettingsScreen(controller = controllers.settings, onShowMessage = showMessage) }
+    composable(Routes.SETTINGS) {
+        SettingsScreen(
+            controller = controllers.settings,
+            onOpenAuth = { navController.navigate(Routes.AUTH) },
+            onOpenSubscription = { navController.navigate(Routes.SUBSCRIPTION) },
+            onShowMessage = showMessage,
+        )
+    }
+}
+
+private fun NavGraphBuilder.accountAndPlanRoutes(
+    navController: NavHostController,
+    controllers: AppControllers,
+    showMessage: (String) -> Unit,
+) {
+    composable(Routes.AUTH) {
+        AuthScreen(
+            controller = controllers.auth,
+            onBack = { navController.safePopBackStack() },
+            onAuthenticated = { message ->
+                showMessage(message)
+                navController.safePopBackStack()
+            },
+        )
+    }
+    composable(Routes.SUBSCRIPTION) {
+        SubscriptionScreen(
+            controller = controllers.settings,
+            onBack = { navController.safePopBackStack() },
+            onShowMessage = showMessage,
+        )
+    }
 }
 
 private fun NavGraphBuilder.secondaryStudioRoutes(
@@ -288,7 +330,7 @@ private fun NavGraphBuilder.secondaryStudioRoutes(
             deckId = deckId,
             deckName = name,
             controller = controllers.desk,
-            onBack = { navController.popBackStack() },
+            onBack = { navController.safePopBackStack() },
             onStudyDeck = { navController.navigate(Routes.study(deckId)) },
             onOccludeInDeck = { navController.navigate(Routes.studio(deckId)) },
         )
@@ -313,9 +355,9 @@ private fun NavGraphBuilder.secondaryStudioRoutes(
             imageStore = container.images,
             initialDeckId = deckId,
             initialImagePath = img,
-            onBack = { navController.popBackStack() },
-            onSaved = { navController.popBackStack() },
-            onOpenProSettings = { navController.navigateSingleTop(Routes.SETTINGS) },
+            onBack = { navController.safePopBackStack() },
+            onSaved = { navController.safePopBackStack() },
+            onOpenProSettings = { navController.navigate(Routes.SUBSCRIPTION) },
             onShowMessage = showMessage,
         )
     }
@@ -332,11 +374,18 @@ private fun NavGraphBuilder.secondaryStudioRoutes(
             controller = controllers.snap,
             imageStore = container.images,
             initialDeckId = entry.arguments?.getLong("deckId")?.takeIf { it >= 0L },
-            onBack = { navController.popBackStack() },
-            onSaved = { navController.popBackStack() },
-            onOpenProSettings = { navController.navigateSingleTop(Routes.SETTINGS) },
+            onBack = { navController.safePopBackStack() },
+            onSaved = { navController.safePopBackStack() },
+            onOpenProSettings = { navController.navigate(Routes.SUBSCRIPTION) },
             onShowMessage = showMessage,
         )
+    }
+}
+
+private fun NavHostController.safePopBackStack() {
+    val active = currentBackStackEntry?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.STARTED) ?: true
+    if (previousBackStackEntry != null && active) {
+        popBackStack()
     }
 }
 

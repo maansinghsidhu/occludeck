@@ -79,6 +79,7 @@ fun StudyOcclusionDiagram(
     )
     var scale by remember(bitmap, activeMaskId) { mutableFloatStateOf(1f) }
     var pan by remember(bitmap, activeMaskId) { mutableStateOf(Offset.Zero) }
+    val onTapDiagramState = rememberUpdatedState(onTapDiagram)
     val activeLabel = masks.firstOrNull { it.id == activeMaskId }?.label.orEmpty()
     val diagramA11y =
         if (revealed) {
@@ -105,9 +106,9 @@ fun StudyOcclusionDiagram(
                     pan = if (nextScale <= 1.02f) Offset.Zero else pan + panDelta
                 }
             }
-            .pointerInput(onTapDiagram) {
+            .pointerInput(bitmap, activeMaskId) {
                 detectTapGestures(
-                    onTap = { onTapDiagram() },
+                    onTap = { onTapDiagramState.value() },
                     onDoubleTap = {
                         scale = if (scale > 1.2f) 1f else 2.2f
                         if (scale == 1f) pan = Offset.Zero
@@ -268,6 +269,13 @@ fun InteractiveOcclusionEditorCanvas(
                 },
             )
 
+    val editorA11y =
+        if (drawMode) {
+            "Occlusion diagram editor with ${masks.size} mask(s). Drag to draw or move boxes."
+        } else {
+            "Occlusion diagram editor in zoom mode with ${masks.size} mask(s)."
+        }
+
     Box(
         modifier =
         modifier
@@ -275,6 +283,7 @@ fun InteractiveOcclusionEditorCanvas(
             .aspectRatio(aspect)
             .clip(RoundedCornerShape(10.dp))
             .background(Color.White)
+            .semantics { contentDescription = editorA11y }
             .then(gestureMod),
     ) {
         Canvas(

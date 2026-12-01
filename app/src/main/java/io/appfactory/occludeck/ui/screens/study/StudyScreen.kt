@@ -10,6 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +61,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,6 +77,7 @@ import io.appfactory.occludeck.ui.components.IndexCard
 import io.appfactory.occludeck.ui.components.RichText
 import io.appfactory.occludeck.ui.components.SectionLabel
 import io.appfactory.occludeck.ui.components.StudyOcclusionDiagram
+import io.appfactory.occludeck.ui.components.findActivity
 import io.appfactory.occludeck.ui.theme.DeckTheme
 
 @Composable
@@ -86,13 +91,18 @@ fun StudyScreen(
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val haptics = rememberHaptics(state.hapticsEnabled)
-    var showProVoiceDialog by remember { mutableStateOf(false) }
+    val activity = LocalContext.current.findActivity()
+    var showProVoiceDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(initialDeckId) {
         controller.ensureLoaded(initialDeckId)
     }
-    DisposableEffect(controller) {
-        onDispose { controller.handleVoice(VoiceAction.SetEnabled(false)) }
+    DisposableEffect(controller, activity) {
+        onDispose {
+            if (activity?.isChangingConfigurations != true) {
+                controller.handleVoice(VoiceAction.SetEnabled(false))
+            }
+        }
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -195,6 +205,7 @@ private fun StudyActiveArea(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StudyTopControls(
     state: StudyUiState,
@@ -205,16 +216,22 @@ private fun StudyTopControls(
     var deckMenuOpen by remember { mutableStateOf(false) }
     val selectedName = state.decks.firstOrNull { it.id == state.selectedDeckId }?.name ?: "All Decks"
 
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box {
             FilterChip(
                 selected = state.selectedDeckId != null,
                 onClick = { deckMenuOpen = true },
-                label = { Text("$selectedName · ${state.remaining} left") },
+                label = {
+                    Text(
+                        "$selectedName · ${state.remaining} left",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
             DropdownMenu(expanded = deckMenuOpen, onDismissRequest = { deckMenuOpen = false }) {
                 DropdownMenuItem(text = { Text("All Decks") }, onClick = {
@@ -229,31 +246,29 @@ private fun StudyTopControls(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            val card = state.currentCard
-            if (card?.type == CardType.OCCLUSION) {
-                FilterChip(
-                    selected = card.hideAll,
-                    onClick = onToggleHideAll,
-                    leadingIcon = {
-                        Icon(
-                            if (card.hideAll) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    },
-                    label = { Text(if (card.hideAll) "Hide All" else "Hide One") },
-                )
-            }
+        val card = state.currentCard
+        if (card?.type == CardType.OCCLUSION) {
             FilterChip(
-                selected = state.voice.active,
-                onClick = onToggleVoice,
+                selected = card.hideAll,
+                onClick = onToggleHideAll,
                 leadingIcon = {
-                    Icon(Icons.Outlined.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(
+                        if (card.hideAll) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
                 },
-                label = { Text(if (state.tier == AppTier.PRO) "Voice" else "Voice Pro") },
+                label = { Text(if (card.hideAll) "Hide All" else "Hide One", maxLines = 1) },
             )
         }
+        FilterChip(
+            selected = state.voice.active,
+            onClick = onToggleVoice,
+            leadingIcon = {
+                Icon(Icons.Outlined.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
+            },
+            label = { Text(if (state.tier == AppTier.PRO) "Voice" else "Voice Pro", maxLines = 1) },
+        )
     }
 }
 
@@ -267,8 +282,8 @@ private fun StudyCardHost(
 ) {
     val label =
         when (card.type) {
-            CardType.BASIC -> "Index Card · ${card.state.name}"
-            CardType.CLOZE -> "Cloze Deletion c${card.clozeIndex} · ${card.state.name}"
+            CardType.BASIC -> "Index Card · ${card.state.displayLabel}"
+            CardType.CLOZE -> "Cloze Deletion c${card.clozeIndex} · ${card.state.displayLabel}"
             CardType.OCCLUSION ->
                 "Image Occlusion #${card.activeMask} (${if (card.hideAll) "Hide All" else "Hide One"})"
         }
@@ -325,7 +340,7 @@ private fun VoiceRecallBar(
     onSubmitText: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    var manualPhrase by remember { mutableStateOf("") }
+    var manualPhrase by rememberSaveable { mutableStateOf("") }
     val audioLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) onListen()
@@ -369,7 +384,7 @@ private fun VoiceRecallBar(
                 OutlinedTextField(
                     value = manualPhrase,
                     onValueChange = { manualPhrase = it },
-                    label = { Text("Speak / simulate phrase") },
+                    label = { Text("Type spoken answer") },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
@@ -429,10 +444,17 @@ private fun StudyRatingBar(
                             modifier = Modifier.weight(1f).heightIn(min = 54.dp),
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(rating.label, style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    rating.label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                                 Text(
                                     intervals[rating].orEmpty(),
                                     style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                     textAlign = TextAlign.Center,
                                 )
                             }
@@ -470,7 +492,10 @@ private fun StudyCompletePane(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Button(onClick = onGoToDesk, modifier = Modifier.heightIn(min = 48.dp)) { Text("Back to Desk") }
                 OutlinedButton(onClick = onGoToStats, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text("Retention Stats")
@@ -489,12 +514,12 @@ private fun ProVoiceUpgradeDialog(onDismiss: () -> Unit, onOpenSettings: () -> U
         text = {
             Text(
                 "Voice Recall reads card prompts aloud, listens offline, and scores spoken answers into " +
-                    "Again / Hard / Good / Easy suggestions. Enable Pro Preview in Settings to try it right now.",
+                    "Again / Hard / Good / Easy suggestions.",
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
-            Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open Settings") }
+            Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text("View Pro Plans") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Not now") }

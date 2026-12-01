@@ -36,10 +36,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.occludeck.domain.model.Card
@@ -48,7 +50,6 @@ import io.appfactory.occludeck.domain.text.CardFaces
 import io.appfactory.occludeck.ui.components.CardComposerDialog
 import io.appfactory.occludeck.ui.components.IndexCard
 import io.appfactory.occludeck.ui.components.RichText
-import io.appfactory.occludeck.ui.components.SectionLabel
 import java.util.Locale
 
 @Suppress("LongParameterList")
@@ -64,10 +65,11 @@ fun DeckDetailScreen(
 ) {
     val cards by controller.observeDeckCards(deckId).collectAsStateWithLifecycle(emptyList())
     val context = LocalContext.current
-    var query by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf<CardType?>(null) }
-    var showCreate by remember { mutableStateOf(false) }
-    var editingCard by remember { mutableStateOf<Card?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf<CardType?>(null) }
+    var showCreate by rememberSaveable { mutableStateOf(false) }
+    var editingCardId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val editingCard = remember(cards, editingCardId) { cards.firstOrNull { it.id == editingCardId } }
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
             if (uri != null) controller.exportApkg(context, uri, deckId)
@@ -107,7 +109,7 @@ fun DeckDetailScreen(
             items(filtered, key = { it.id }) { card ->
                 CardBrowserItem(
                     card = card,
-                    onEdit = { editingCard = card },
+                    onEdit = { editingCardId = card.id },
                     onToggleHideAll = {
                         controller.mutateCard(CardMutation.ToggleHideAll(card.groupId, !card.hideAll))
                     },
@@ -122,7 +124,7 @@ fun DeckDetailScreen(
         showCreate = showCreate,
         editingCard = editingCard,
         onDismissCreate = { showCreate = false },
-        onDismissEdit = { editingCard = null },
+        onDismissEdit = { editingCardId = null },
         controller = controller,
     )
 }
@@ -203,8 +205,13 @@ private fun DeckDetailHeader(
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back to desk")
                 }
-                Column {
-                    Text(deckName, style = MaterialTheme.typography.headlineSmall)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        deckName,
+                        style = MaterialTheme.typography.headlineSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     Text("$cardCount card(s)", style = MaterialTheme.typography.labelMedium)
                 }
             }
@@ -272,17 +279,24 @@ private fun CardBrowserItem(card: Card, onEdit: () -> Unit, onToggleHideAll: () 
     IndexCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val tag =
                 when (card.type) {
                     CardType.OCCLUSION ->
-                        "OCCLUSION #${card.activeMask} · ${if (card.hideAll) "Hide All" else "Hide One"}"
-                    CardType.CLOZE -> "CLOZE c${card.clozeIndex}"
-                    CardType.BASIC -> "BASIC"
+                        "Occlusion #${card.activeMask} · ${if (card.hideAll) "Hide All" else "Hide One"}"
+                    CardType.CLOZE -> "Cloze c${card.clozeIndex}"
+                    CardType.BASIC -> "Basic"
                 }
-            SectionLabel("$tag · ${card.state.name} · S=${"%.1f".format(Locale.US, card.stability)}d")
+            Text(
+                "$tag · ${card.state.displayLabel} · ${"%.1f".format(Locale.US, card.stability)}d",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
             Row {
                 if (card.type == CardType.OCCLUSION) {
                     IconButton(onClick = onToggleHideAll, modifier = Modifier.size(48.dp)) {

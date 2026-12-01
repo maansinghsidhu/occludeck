@@ -1,14 +1,19 @@
 package io.appfactory.occludeck
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.data.prefs.ThemeMode
 import io.appfactory.occludeck.data.prefs.UserSettings
 import io.appfactory.occludeck.ui.AppRoot
 import io.appfactory.occludeck.ui.theme.AppFactoryTheme
@@ -24,7 +29,23 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val userSettings by container.settings.settings.collectAsStateWithLifecycle(UserSettings())
-            AppFactoryTheme(dynamicColor = userSettings.dynamicColor) {
+            val systemDark = isSystemInDarkTheme()
+            val darkTheme =
+                when (userSettings.themeMode) {
+                    ThemeMode.SYSTEM -> systemDark
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                }
+            LaunchedEffect(darkTheme) {
+                val barStyle =
+                    if (darkTheme) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+            }
+            AppFactoryTheme(darkTheme = darkTheme, dynamicColor = userSettings.dynamicColor) {
                 AppRoot(container = container)
             }
         }

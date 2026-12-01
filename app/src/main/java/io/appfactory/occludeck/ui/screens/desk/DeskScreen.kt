@@ -51,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.occludeck.domain.model.CardType
@@ -83,9 +85,12 @@ fun DeskScreen(
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var showNewDeck by remember { mutableStateOf(false) }
-    var renameTarget by remember { mutableStateOf<DeckSummary?>(null) }
-    var showNewCard by remember { mutableStateOf(false) }
+    var showNewDeck by rememberSaveable { mutableStateOf(false) }
+    var renameDeckId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleteDeckId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val renameTarget = remember(state.decks, renameDeckId) { state.decks.firstOrNull { it.id == renameDeckId } }
+    val deleteTarget = remember(state.decks, deleteDeckId) { state.decks.firstOrNull { it.id == deleteDeckId } }
+    var showNewCard by rememberSaveable { mutableStateOf(false) }
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) controller.importApkg(context, uri)
@@ -108,24 +113,30 @@ fun DeskScreen(
         onNewDeck = { showNewDeck = true },
         onNewCard = { showNewCard = true },
         onImportApkg = { importLauncher.launch(arrayOf("application/octet-stream", "*/*")) },
-        onRename = { renameTarget = it },
-        onDelete = { controller.mutateDeck(DeckMutation.Delete(it.id)) },
+        onRename = { renameDeckId = it.id },
+        onDelete = { deleteDeckId = it.id },
         modifier = modifier,
     )
 
     DeskDialogs(
         showNewDeck = showNewDeck,
         renameTarget = renameTarget,
+        deleteTarget = deleteTarget,
         showNewCard = showNewCard,
         onDismissNewDeck = { showNewDeck = false },
         onCreateDeck = { name ->
             controller.mutateDeck(DeckMutation.Create(name))
             showNewDeck = false
         },
-        onDismissRename = { renameTarget = null },
+        onDismissRename = { renameDeckId = null },
         onRenameDeck = { id, name ->
             controller.mutateDeck(DeckMutation.Rename(id, name))
-            renameTarget = null
+            renameDeckId = null
+        },
+        onDismissDelete = { deleteDeckId = null },
+        onConfirmDelete = { deck ->
+            controller.mutateDeck(DeckMutation.Delete(deck.id))
+            deleteDeckId = null
         },
         onDismissNewCard = { showNewCard = false },
         onSaveCard = { type, front, back ->
@@ -203,11 +214,14 @@ private fun DeskContentList(
 private fun DeskDialogs(
     showNewDeck: Boolean,
     renameTarget: DeckSummary?,
+    deleteTarget: DeckSummary?,
     showNewCard: Boolean,
     onDismissNewDeck: () -> Unit,
     onCreateDeck: (String) -> Unit,
     onDismissRename: () -> Unit,
     onRenameDeck: (Long, String) -> Unit,
+    onDismissDelete: () -> Unit,
+    onConfirmDelete: (DeckSummary) -> Unit,
     onDismissNewCard: () -> Unit,
     onSaveCard: (CardType, String, String) -> Unit,
 ) {
@@ -216,6 +230,28 @@ private fun DeskDialogs(
     }
     renameTarget?.let { target ->
         DeckNameDialog("Rename Deck", target.name, "Save", onDismissRename) { onRenameDeck(target.id, it) }
+    }
+    deleteTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = onDismissDelete,
+            title = { Text("Delete \"${target.name}\"?", style = MaterialTheme.typography.headlineSmall) },
+            text = {
+                Text(
+                    "This removes the deck and its ${target.total} card(s) from this device.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                Button(onClick = { onConfirmDelete(target) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissDelete, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Cancel")
+                }
+            },
+        )
     }
     if (showNewCard) {
         CardComposerDialog(onDismiss = onDismissNewCard, onSave = onSaveCard)
@@ -227,10 +263,10 @@ private fun DeskHeader(state: DeskUiState) {
     val deckColors = DeckTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text("OccluDeck", style = MaterialTheme.typography.headlineMedium)
             Text(
                 "${state.reviewsToday} reviewed today · ${state.totalCards} cards",
@@ -249,7 +285,7 @@ private fun DeskHeader(state: DeskUiState) {
             border = if (state.tier == AppTier.PRO) BorderStroke(1.dp, deckColors.again.copy(alpha = 0.55f)) else null,
         ) {
             Text(
-                if (state.tier == AppTier.PRO) "PRO PREVIEW" else "FREE",
+                if (state.tier == AppTier.PRO) "PRO" else "FREE",
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color =
@@ -316,7 +352,7 @@ private fun QuickToolButton(label: String, icon: ImageVector, onClick: () -> Uni
     FilledTonalButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -336,6 +372,7 @@ private fun DeskSectionHeader(onNewDeck: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DeckStackCard(
     deck: DeckSummary,
@@ -368,9 +405,17 @@ private fun DeckStackCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(deck.name, style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        deck.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         DeckStatBadge("${deck.dueCount} DUE", colors.again)
                         DeckStatBadge("${deck.newCount} NEW", MaterialTheme.colorScheme.primary)
                         DeckStatBadge("${deck.total} TOTAL", MaterialTheme.colorScheme.onSurfaceVariant)
@@ -445,7 +490,7 @@ private fun DeckNameDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var name by remember { mutableStateOf(initialName) }
+    var name by rememberSaveable(initialName) { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, style = MaterialTheme.typography.headlineSmall) },

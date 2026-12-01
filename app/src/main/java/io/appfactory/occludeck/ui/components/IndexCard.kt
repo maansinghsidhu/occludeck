@@ -84,10 +84,12 @@ fun RichText(
     color: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     val deck = DeckTheme.colors
+    val highlightBg = MaterialTheme.colorScheme.secondaryContainer
+    val highlightFg = MaterialTheme.colorScheme.onSecondaryContainer
     val lines = remember(markdown) { MarkdownParser.parse(markdown) }
     Column(modifier = modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
         lines.forEach { line ->
-            val annotated = buildLineText(line, deck)
+            val annotated = buildLineText(line, deck, highlightBg, highlightFg)
             when (line.kind) {
                 LineKind.RULE -> {
                     val ruleMod = Modifier.fillMaxWidth().padding(vertical = 6.dp).background(deck.rule)
@@ -109,12 +111,14 @@ fun RichText(
 private fun buildLineText(
     line: io.appfactory.occludeck.domain.text.RichLine,
     deck: io.appfactory.occludeck.ui.theme.DeckColors,
+    highlightBg: Color,
+    highlightFg: Color,
 ): AnnotatedString = buildAnnotatedString {
     if (line.kind == LineKind.BULLET) append("•  ")
     line.spans.forEach { span ->
         val bg =
             when {
-                span.highlight -> deck.highlight
+                span.highlight -> highlightBg
                 span.code -> deck.rule
                 else -> Color.Unspecified
             }
@@ -124,7 +128,7 @@ private fun buildLineText(
                 fontStyle = if (span.italic) FontStyle.Italic else null,
                 fontFamily = if (span.code || span.math) TabularMono else null,
                 background = bg,
-                color = if (span.highlight) deck.again else Color.Unspecified,
+                color = if (span.highlight) highlightFg else Color.Unspecified,
             )
         withStyle(spanStyle) { append(span.text) }
     }

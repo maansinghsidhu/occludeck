@@ -1,13 +1,13 @@
-Master diagrams, formulas, and lecture notes with offline FSRS-5 spaced repetition and instant image occlusion — zero ads, zero tracking, and no account wall.
-Snap a textbook diagram, whiteboard, or screenshot to mask labels, turn notes into atomic active-recall flashcards, and keep full ownership with bidirectional Anki .apkg export.
+Master diagrams, formulas, and lecture notes with offline FSRS-5 spaced repetition and instant image occlusion — zero ads, zero tracking, and no forced sign-up.
+Snap a textbook diagram, whiteboard, or screenshot to mask labels, turn notes into atomic active-recall flashcards, and keep full ownership with bidirectional Anki .apkg export and JSON backups.
 Engineered for medical, STEM, and language learners who want crisp paper-like focus anywhere — even in airplane mode.
 
 FREE FEATURES
-- FSRS-5 Spaced Repetition Engine: Research-backed Free Spaced Repetition Scheduler with retention curves, interval previews, and study streak heatmaps.
-- Image Occlusion Studio: Capture diagrams and lecture notes via CameraX or import any image, then draw masks with smooth pinch-zoom and Hide-All / Hide-One study modes.
-- Markdown, Offline LaTeX & Anki .apkg: Format rich cards with offline inline LaTeX math and import or export standard .apkg decks anytime with zero lock-in.
-- Native Android Superpowers: Flip and grade due cards directly from the Glance Home-Screen Review Widget, send any screenshot or photo straight into occlusion via the Android Share Target, and jump in with App Shortcuts ("Study due", "New diagram").
-- Tactile Index-Card Desk Design: Warm Alabaster light mode and Deep Graphite-Ink dark mode with ruled index lines, crimson occlusion masks, optional Material You accent chrome, and crisp card-flip haptics.
+- FSRS-5 Spaced Repetition Engine: Research-backed Free Spaced Repetition Scheduler with retention curves, interval previews, and an 84-day study streak heatmap.
+- Image Occlusion Studio: Capture diagrams and lecture notes via CameraX or import any image, then draw, move, or resize masks with smooth pinch-zoom and Hide-All / Hide-One study modes.
+- Markdown, Offline LaTeX & Anki .apkg: Format rich cards with offline inline LaTeX math and import or export standard .apkg decks or JSON backups anytime with zero lock-in.
+- Native Android Superpowers: Flip and grade due cards directly from the Glance Home-Screen Review Widget, share any screenshot or photo straight into occlusion, and launch quickly with App Shortcuts.
+- Tactile Index-Card Desk Design: Warm Alabaster light mode and Deep Graphite-Ink dark mode (System / Light / Dark) with ruled index lines, crimson occlusion masks, optional Material You accent chrome, and card-flip haptics.
 
 PRO FEATURES (100% ON-DEVICE)
 - One-Tap Vision Diagram Auto-Occlusion: Automatically detect text labels and bounding boxes on anatomy, circuit, and map diagrams to generate interactive occlusion masks in one tap.
@@ -16,6 +16,6 @@ PRO FEATURES (100% ON-DEVICE)
 - Offline Voice-Recall Grading: Speak your answers aloud during hands-free study sessions using local speech recognition and semantic similarity scoring.
 
 PRIVACY & OPEN SOURCE PROMISE
-- Zero ads, zero trackers, zero analytics, and zero mandatory sign-up — launches straight onto your Study Desk.
+- Zero ads, zero trackers, zero analytics, and zero mandatory login wall — launches straight onto your Study Desk.
 - Open-source FOSS builds (F-Droid / IzzyOnDroid / GitHub Releases) declare zero internet permission and use Apache-2.0 Tesseract OCR; your decks, diagrams, and review history stay 100% on-device.
-- Google Play builds also default to offline local-only storage with bundled on-device ML Kit Text Recognition; Google Sign-In in Settings is strictly optional.
+- Google Play builds default to offline local-only storage with bundled on-device ML Kit Text Recognition; optional Google or Email cloud sync and full account deletion live cleanly in Settings.
