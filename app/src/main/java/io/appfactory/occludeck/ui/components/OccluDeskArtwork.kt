@@ -53,7 +53,14 @@ fun OccluDeskHeroIllustration(modifier: Modifier = Modifier) {
         val top = (h - cardH) * 0.52f
         val corner = CornerRadius(12.dp.toPx(), 12.dp.toPx())
 
-        drawTiltedBackCard(deck.desk, outline, Offset(left, top), Size(cardW, cardH), corner, Offset(w * 0.5f, h * 0.5f))
+        drawTiltedBackCard(
+            fill = deck.desk,
+            outline = outline,
+            topLeft = Offset(left, top),
+            cardSize = Size(cardW, cardH),
+            corner = corner,
+            pivot = Offset(w * 0.5f, h * 0.5f),
+        )
 
         drawRoundRect(color = deck.card, topLeft = Offset(left, top), size = Size(cardW, cardH), cornerRadius = corner)
         drawRoundRect(
