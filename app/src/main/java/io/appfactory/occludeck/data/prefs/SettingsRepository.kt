@@ -13,7 +13,14 @@ import kotlinx.coroutines.flow.update
 
 private val Context.settingsStore by preferencesDataStore(name = "occludeck_settings")
 
+enum class ThemeMode(val label: String) {
+    SYSTEM("System"),
+    LIGHT("Light"),
+    DARK("Dark"),
+}
+
 data class UserSettings(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
     val haptics: Boolean = true,
     val starterSeeded: Boolean = false,
@@ -22,6 +29,7 @@ data class UserSettings(
 )
 
 class SettingsRepository(private val context: Context, private val persist: Boolean = true) {
+    private val themeModeKey = stringPreferencesKey("theme_mode")
     private val dynamicKey = booleanPreferencesKey("dynamic_color")
     private val hapticsKey = booleanPreferencesKey("haptics")
     private val seededKey = booleanPreferencesKey("starter_seeded")
@@ -32,7 +40,11 @@ class SettingsRepository(private val context: Context, private val persist: Bool
     val settings: Flow<UserSettings> =
         if (persist) {
             context.settingsStore.data.map { p ->
+                val rawTheme = p[themeModeKey]
+                val parsedTheme =
+                    rawTheme?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM
                 UserSettings(
+                    themeMode = parsedTheme,
                     dynamicColor = p[dynamicKey] ?: false,
                     haptics = p[hapticsKey] ?: true,
                     starterSeeded = p[seededKey] ?: false,
@@ -43,6 +55,11 @@ class SettingsRepository(private val context: Context, private val persist: Bool
         } else {
             memorySettings.asStateFlow()
         }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        memorySettings.update { it.copy(themeMode = mode) }
+        if (persist) context.settingsStore.edit { it[themeModeKey] = mode.name }
+    }
 
     suspend fun setDynamicColor(enabled: Boolean) {
         memorySettings.update { it.copy(dynamicColor = enabled) }

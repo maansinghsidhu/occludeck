@@ -1,11 +1,12 @@
 {
   "auth": {
     "providers": {
+      "emailPassword": true,
       "googleSignIn": {
         "oAuthBrandDisplayName": "OccluDeck",
         "supportEmail": "maanindersinghsidhu@gmail.com",
         "authorizedRedirectUris": [
-          "https://app6-occludeck.firebaseapp.com/__/auth/handler"
+          "https://maani-apps.firebaseapp.com/__/auth/handler"
         ]
       }
     }

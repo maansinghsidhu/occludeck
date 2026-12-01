@@ -3,6 +3,7 @@ package io.appfactory.occludeck
 import android.content.Context
 import io.appfactory.occludeck.data.anki.ApkgExporter
 import io.appfactory.occludeck.data.anki.ApkgImporter
+import io.appfactory.occludeck.data.backup.CloudBackupService
 import io.appfactory.occludeck.data.local.OccluDeckDatabase
 import io.appfactory.occludeck.data.prefs.SettingsRepository
 import io.appfactory.occludeck.data.repository.CardRepository
@@ -69,6 +70,7 @@ class AppContainer(
     val repository = StudyRepository(database.cardDao(), database.reviewDao(), Fsrs5(), onChanged = notifyWidget)
     val apkgExporter = ApkgExporter(context, images)
     val apkgImporter = ApkgImporter(context, decks, repository, images)
+    val cloudBackup = CloudBackupService(decks, cards, repository, settings)
 
     private val _launchTarget = MutableStateFlow<LaunchIntentTarget?>(null)
     val launchTarget: StateFlow<LaunchIntentTarget?> = _launchTarget.asStateFlow()
@@ -151,12 +153,14 @@ class AppContainer(
             context: Context,
             vision: DiagramVisionEngine = NoOpVisionEngine(),
             voiceFactory: (Context) -> VoiceIO = { ctx -> AndroidVoiceIO(ctx) },
+            auth: AccountAuthRepository = FlavorPlatform.createAuth(context.applicationContext),
+            entitlements: EntitlementRepository? = null,
         ): AppContainer {
             val app = context.applicationContext
             val deps =
                 AppDependencies(
-                    entitlements = LocalPreviewEntitlementRepository(app, persist = false),
-                    auth = FlavorPlatform.createAuth(app),
+                    entitlements = entitlements ?: LocalPreviewEntitlementRepository(app, persist = false),
+                    auth = auth,
                     vision = vision,
                     settings = SettingsRepository(app, persist = false),
                     voiceFactory = voiceFactory,

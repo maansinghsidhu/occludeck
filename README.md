@@ -37,15 +37,16 @@ OccluDeck is crafted around a **Tactile Index-Card Desk** visual system ([`docs/
 
 ## Free vs. Pro Features
 
-OccluDeck uses a zero-billing two-tier architecture (`AppTier.FREE` / `AppTier.PRO` wired through `EntitlementRepository`, with `BuildConfig.BILLING_ENABLED = false`). Toggle between **Free** and **Pro Preview** anytime in **Settings** to evaluate every capability locally.
+Core FSRS-5 scheduling, manual Image Occlusion, Markdown/LaTeX, `.apkg` import/export, and the Glance home-screen widget are completely free. You can evaluate all Pro automation features locally anytime via **Subscription & Plan** or **Settings → Developer & Preview**.
 
 | Capability | Free | Pro (100% On-Device) |
 | :--- | :---: | :---: |
 | FSRS-5 Spaced Repetition scheduler, retention curves & study streak heatmaps | Yes | Yes |
 | CameraX diagram capture + manual Image Occlusion Studio (pinch-zoom, Hide-All / Hide-One) | Yes | Yes |
 | Full Markdown + offline inline LaTeX math rendering | Yes | Yes |
-| Bidirectional Anki `.apkg` import & export (zero deck lock-in) | Yes | Yes |
+| Bidirectional Anki `.apkg` import/export & local JSON backup (zero deck lock-in) | Yes | Yes |
 | Glance home-screen review widget, Share Target (`image/*`) & App Shortcuts | Yes | Yes |
+| System / Light / Dark desk theme + optional Material You dynamic accent | Yes | Yes |
 | One-Tap Vision Diagram Auto-Occlusion (auto-detect diagram text labels & bounding boxes) | — | Yes |
 | Snap-Notes-to-Atomic-Cards (convert notebook & whiteboard photos into atomic Q&A / Cloze cards) | — | Yes |
 | Batch Multi-Page Deck Builder (process 1–20 snapped pages with duplicate-card detection) | — | Yes |
@@ -59,9 +60,10 @@ OccluDeck uses a zero-billing two-tier architecture (`AppTier.FREE` / `AppTier.P
 | :--- | :--- | :--- |
 | **Network Access** | **Zero `INTERNET` permission** — strictly offline by manifest enforcement | **Offline-first** — core study, OCR, and scheduling run locally with no network required |
 | **OCR & Vision Engine** | **100% open-source** Apache-2.0 **Tesseract4Android** (`4.9.0`) with bundled `eng.traineddata` | Bundled on-device **Google ML Kit Text Recognition v2** |
-| **Account & Login Wall** | **Zero account / zero sign-in** (`FossLocalAccountRepository`) | **Zero mandatory sign-up** — optional Google Sign-In (Credential Manager + Firebase Auth) in Settings → Sync |
+| **Account & Login Wall** | **Zero account / zero sign-in** (`PlatformAccountAuthRepository` offline-only) | **Zero mandatory sign-up** — optional Google Sign-In or Email/Password in Settings → Account & Cloud Sync |
+| **Cloud Isolation** | None — zero Firebase / Google Play Services linked | Isolated Identity Platform tenant (`occludeck-4ss37`) & named Firestore DB (`occludeck`) with in-app **Delete Account** |
 | **Ads & Trackers** | **Zero ads, zero ad SDKs, zero analytics, zero telemetry** | **Zero ads, zero ad SDKs, zero analytics, zero telemetry** |
-| **Data Ownership** | Decks, occlusion masks, media, and FSRS review logs stay strictly in local Room & DataStore | Local-first Room & DataStore storage with full `.apkg` export |
+| **Data Ownership** | Decks, occlusion masks, media, and FSRS review logs stay strictly in local Room & DataStore | Local-first Room & DataStore storage with `.apkg` / JSON export and optional cloud snapshot sync |
 
 ---
 
@@ -69,8 +71,8 @@ OccluDeck uses a zero-billing two-tier architecture (`AppTier.FREE` / `AppTier.P
 
 Distribution-specific dependencies are strictly isolated across Gradle product flavors on the `distribution` dimension in [`app/build.gradle.kts`](app/build.gradle.kts):
 
-- **`foss` (`app/src/foss/`)**: Reproducible open-source build for **F-Droid**, **IzzyOnDroid**, and **GitHub Releases**. Uses only Google Maven & Maven Central dependencies (`Tesseract4Android 4.9.0`), omits Play Services/Firebase, sets `android:allowBackup="false"`, and disables dependency metadata (`dependenciesInfo { includeInApk = false; includeInBundle = false }`).
-- **`play` (`app/src/play/`)**: Google Play build adding bundled on-device **ML Kit Text Recognition v2** and optional **Android Credential Manager + Firebase Auth** behind shared `src/main/` repository interfaces, with automatic local-preview fallback when `google-services.json` is not provisioned.
+- **`foss` (`app/src/foss/`)**: Reproducible Apache-2.0 open-source build for **F-Droid**, **IzzyOnDroid**, and **GitHub Releases**. Uses only Google Maven & Maven Central dependencies (`Tesseract4Android 4.9.0`), omits Play Services/Firebase, sets `android:allowBackup="false"`, and disables dependency metadata (`dependenciesInfo { includeInApk = false; includeInBundle = false }`).
+- **`play` (`app/src/play/`)**: Google Play build adding bundled on-device **ML Kit Text Recognition v2**, **Android Credential Manager**, **Firebase Auth** (Identity Platform tenant `occludeck-4ss37`), and **Cloud Firestore** (named database `occludeck`) behind shared `src/main/` repository interfaces, with automatic Local Preview fallback when `app/src/play/google-services.json` is absent.
 
 ---
 

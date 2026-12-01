@@ -96,12 +96,14 @@ private class VoiceRecallHelper(
         }
         state.update { it.copy(voice = it.voice.copy(listening = true, notice = "Listening…")) }
         voiceIO.listen { spoken ->
+            val activeCard = state.value.currentCard
+            if (activeCard == null || activeCard.id != card.id) return@listen
             if (spoken.isNullOrBlank()) {
                 state.update {
                     it.copy(voice = it.voice.copy(listening = false, notice = "Didn't catch that. Tap mic to retry."))
                 }
             } else {
-                evaluateSpoken(card, spoken)
+                evaluateSpoken(activeCard, spoken)
             }
         }
     }
@@ -147,6 +149,7 @@ class StudyViewModel(
         )
     val state: StateFlow<StudyUiState> = _state.asStateFlow()
     private val voiceHelper = VoiceRecallHelper(voiceIO, _state) { rate(it) }
+    private var ratingInProgress = false
 
     init {
         viewModelScope.launch {
@@ -192,28 +195,30 @@ class StudyViewModel(
     }
 
     private fun loadNext(deckId: Long?, preserveFlipped: Boolean = false) {
-        viewModelScope.launch {
-            _state.update { it.copy(loading = true) }
-            val next = withContext(Dispatchers.IO) { container.repository.nextCard(deckId) }
-            val remaining = withContext(Dispatchers.IO) { container.repository.remaining(deckId) }
-            val bmp = next?.imagePath?.let { path -> withContext(Dispatchers.IO) { container.images.load(path) } }
-            val intervals = next?.let { container.repository.previewIntervals(it) }.orEmpty()
-            val showFlipped = preserveFlipped && next != null
-            savedStateHandle[KEY_FLIPPED] = showFlipped
-            _state.update { cur ->
-                cur.copy(
-                    currentCard = next,
-                    cardBitmap = bmp,
-                    flipped = showFlipped,
-                    remaining = remaining,
-                    intervals = intervals,
-                    loading = false,
-                    voice = cur.voice.copy(listening = false, transcript = "", suggestedRating = null, notice = null),
-                )
-            }
-            if (_state.value.voice.active && next != null) {
-                voiceIO.speak(CardFaces.spokenQuestion(next)) { }
-            }
+        viewModelScope.launch { loadNextSuspend(deckId, preserveFlipped) }
+    }
+
+    private suspend fun loadNextSuspend(deckId: Long?, preserveFlipped: Boolean = false) {
+        _state.update { it.copy(loading = true) }
+        val next = withContext(Dispatchers.IO) { container.repository.nextCard(deckId) }
+        val remaining = withContext(Dispatchers.IO) { container.repository.remaining(deckId) }
+        val bmp = next?.imagePath?.let { path -> withContext(Dispatchers.IO) { container.images.load(path) } }
+        val intervals = next?.let { container.repository.previewIntervals(it) }.orEmpty()
+        val showFlipped = preserveFlipped && next != null
+        savedStateHandle[KEY_FLIPPED] = showFlipped
+        _state.update { cur ->
+            cur.copy(
+                currentCard = next,
+                cardBitmap = bmp,
+                flipped = showFlipped,
+                remaining = remaining,
+                intervals = intervals,
+                loading = false,
+                voice = cur.voice.copy(listening = false, transcript = "", suggestedRating = null, notice = null),
+            )
+        }
+        if (_state.value.voice.active && next != null) {
+            voiceIO.speak(CardFaces.spokenQuestion(next)) { }
         }
     }
 
@@ -223,20 +228,26 @@ class StudyViewModel(
     }
 
     fun rate(rating: Rating) {
+        if (ratingInProgress || _state.value.loading) return
         val card = _state.value.currentCard ?: return
+        ratingInProgress = true
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { container.repository.review(card, rating) }
-            savedStateHandle[KEY_FLIPPED] = false
-            _state.update { cur ->
-                val updatedMap = cur.sessionRatings.toMutableMap()
-                updatedMap[rating] = (updatedMap[rating] ?: 0) + 1
-                cur.copy(
-                    flipped = false,
-                    reviewedInSession = cur.reviewedInSession + 1,
-                    sessionRatings = updatedMap,
-                )
+            try {
+                withContext(Dispatchers.IO) { container.repository.review(card, rating) }
+                savedStateHandle[KEY_FLIPPED] = false
+                _state.update { cur ->
+                    val updatedMap = cur.sessionRatings.toMutableMap()
+                    updatedMap[rating] = (updatedMap[rating] ?: 0) + 1
+                    cur.copy(
+                        flipped = false,
+                        reviewedInSession = cur.reviewedInSession + 1,
+                        sessionRatings = updatedMap,
+                    )
+                }
+                loadNextSuspend(_state.value.selectedDeckId)
+            } finally {
+                ratingInProgress = false
             }
-            loadNext(_state.value.selectedDeckId)
         }
     }
 

@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.occludeck.domain.fsrs.HeatmapDay
@@ -76,27 +77,33 @@ private fun HeroMetricsCard(stats: StudyStatsSnapshot) {
     IndexCard(modifier = Modifier.fillMaxWidth()) {
         SectionLabel("Memory Telemetry")
         Spacer(Modifier.height(10.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            MetricCell("Streak", "${stats.currentStreakDays}d")
-            MetricCell("Best", "${stats.longestStreakDays}d")
-            MetricCell("Today", "${stats.reviewsToday}")
-            MetricCell("Recall", "${stats.avgRetrievabilityPct}%")
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            MetricCell("Streak", "${stats.currentStreakDays}d", Modifier.weight(1f))
+            MetricCell("Best", "${stats.longestStreakDays}d", Modifier.weight(1f))
+            MetricCell("Today", "${stats.reviewsToday}", Modifier.weight(1f))
+            MetricCell("Recall", "${stats.avgRetrievabilityPct}%", Modifier.weight(1f))
         }
         Spacer(Modifier.height(10.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            MetricCell("Avg Stability", "${"%.1f".format(Locale.US, stats.avgStabilityDays)}d")
-            MetricCell("Pass Rate", "${stats.overallRetentionPct}%")
-            MetricCell("Mature Pass", "${stats.matureRetentionPct}%")
-            MetricCell("Total Cards", "${stats.totalCards}")
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            MetricCell("Avg Stability", "${"%.1f".format(Locale.US, stats.avgStabilityDays)}d", Modifier.weight(1f))
+            MetricCell("Pass Rate", "${stats.overallRetentionPct}%", Modifier.weight(1f))
+            MetricCell("Mature Pass", "${stats.matureRetentionPct}%", Modifier.weight(1f))
+            MetricCell("Total Cards", "${stats.totalCards}", Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun MetricCell(label: String, value: String) {
-    Column {
-        Text(value, style = MaterialTheme.typography.titleLarge)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun MetricCell(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -186,11 +193,11 @@ private fun ForgettingCurveCard(stats: StudyStatsSnapshot) {
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionLabel("FSRS-5 Retention Curve (0–30d)")
-            Text("Target 90%", style = MaterialTheme.typography.labelSmall, color = colors.again)
+            SectionLabel("FSRS-5 Retention Curve (0–30d)", modifier = Modifier.weight(1f))
+            Text("Target 90%", style = MaterialTheme.typography.labelSmall, color = colors.again, maxLines = 1)
         }
         Spacer(Modifier.height(10.dp))
         ForgettingCurveCanvas(
@@ -266,11 +273,11 @@ private fun MaturityAndRatingsCard(stats: StudyStatsSnapshot) {
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
         SectionLabel("Card Maturity")
         Spacer(Modifier.height(6.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            MetricCell("New", "${stats.newCards}")
-            MetricCell("Learning", "${stats.learningCards}")
-            MetricCell("Review", "${stats.reviewCards}")
-            MetricCell("Mature (21d+)", "${stats.matureCards}")
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            MetricCell("New", "${stats.newCards}", Modifier.weight(1f))
+            MetricCell("Learning", "${stats.learningCards}", Modifier.weight(1f))
+            MetricCell("Review", "${stats.reviewCards}", Modifier.weight(1f))
+            MetricCell("Mature (21d+)", "${stats.matureCards}", Modifier.weight(1f))
         }
         Spacer(Modifier.height(14.dp))
         SectionLabel("Rating Distribution")

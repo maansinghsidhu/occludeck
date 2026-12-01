@@ -6,7 +6,12 @@ import kotlinx.serialization.json.Json
 
 enum class CardType { BASIC, CLOZE, OCCLUSION }
 
-enum class CardState { NEW, LEARNING, REVIEW, RELEARNING }
+enum class CardState(val displayLabel: String) {
+    NEW("New"),
+    LEARNING("Learning"),
+    REVIEW("Review"),
+    RELEARNING("Relearning"),
+}
 
 enum class Rating(val value: Int, val label: String) {
     AGAIN(1, "Again"),

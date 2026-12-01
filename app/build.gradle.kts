@@ -17,7 +17,9 @@ val wantsPlayPlugins =
         requestedTasks.any {
             it.contains("Play", ignoreCase = true) ||
                 it.equals("check", ignoreCase = true) ||
-                it.endsWith(":check", ignoreCase = true)
+                it.endsWith(":check", ignoreCase = true) ||
+                it.equals("assemble", ignoreCase = true) ||
+                it.equals("lint", ignoreCase = true)
         }
 if (file("src/play/google-services.json").exists() && wantsPlayPlugins) {
     apply(plugin = "com.google.gms.google-services")
@@ -36,8 +38,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "BILLING_ENABLED", "false")
-        val webClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?) ?: ""
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
     }
 
     // Reproducible F-Droid builds: omit encrypted Google dependency block
@@ -57,10 +57,12 @@ android {
         }
         create("play") {
             dimension = "distribution"
+            val webClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?) ?: ""
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
             buildConfigField(
                 "String",
                 "FIREBASE_TENANT_ID",
-                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: ""}\"",
+                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: "occludeck-4ss37"}\"",
             )
             buildConfigField(
                 "String",
@@ -189,7 +191,7 @@ dependencies {
 
     // Strict dual-flavor isolation:
     // foss = 100% open-source Apache-2.0 Tesseract4Android OCR (zero Google/Firebase blobs)
-    // play = Bundled ML Kit Text Recognition v2 + Credential Manager + Firebase Auth
+    // play = Bundled ML Kit Text Recognition v2 + Credential Manager + Firebase Auth & Firestore
     "fossImplementation"(libs.tesseract4android)
     "playImplementation"(libs.mlkit.text.recognition)
     "playImplementation"(libs.androidx.credentials)
@@ -198,6 +200,7 @@ dependencies {
     "playImplementation"(libs.guava.android)
     "playImplementation"(platform(libs.firebase.bom))
     "playImplementation"(libs.firebase.auth)
+    "playImplementation"(libs.firebase.firestore)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

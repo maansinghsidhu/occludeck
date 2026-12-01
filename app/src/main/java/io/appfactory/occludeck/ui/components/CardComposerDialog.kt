@@ -24,9 +24,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.text.ClozeEngine
@@ -41,9 +42,12 @@ fun CardComposerDialog(
     onDismiss: () -> Unit,
     onSave: (type: CardType, front: String, back: String) -> Unit,
 ) {
-    var type by remember { mutableStateOf(if (initialType == CardType.CLOZE) CardType.CLOZE else CardType.BASIC) }
-    var front by remember { mutableStateOf(initialFront) }
-    var back by remember { mutableStateOf(initialBack) }
+    var type by
+        rememberSaveable {
+            mutableStateOf(if (initialType == CardType.CLOZE) CardType.CLOZE else CardType.BASIC)
+        }
+    var front by rememberSaveable { mutableStateOf(initialFront) }
+    var back by rememberSaveable { mutableStateOf(initialBack) }
     val clozeValid = type != CardType.CLOZE || ClozeEngine.hasCloze(front)
 
     AlertDialog(
@@ -102,7 +106,7 @@ private fun CardComposerBody(
                         selected = type == pair.first,
                         onClick = { onTypeChange(pair.first) },
                         shape = SegmentedButtonDefaults.itemShape(index = idx, count = 2),
-                    ) { Text(pair.second) }
+                    ) { Text(pair.second, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }

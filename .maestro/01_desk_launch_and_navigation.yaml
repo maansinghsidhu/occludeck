@@ -1,0 +1,27 @@
+appId: io.appfactory.occludeck
+---
+# Flow 1: Launch directly into Desk (zero login wall) and navigate across all primary tabs (FOSS Debug)
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Welcome to OccluDeck"
+    timeout: 15000
+
+- assertVisible: "TODAY'S DESK QUEUE"
+- assertVisible: "Welcome to OccluDeck"
+
+- tapOn: "Study"
+- extendedWaitUntil:
+    visible: "Show Answer"
+    timeout: 10000
+
+- tapOn: "Stats"
+- assertVisible: "FSRS-5 Retention & Streaks"
+
+- tapOn: "Settings"
+- assertVisible: "Desk Settings & Tier"
+
+- tapOn: "Desk"
+- assertVisible: "TODAY'S DESK QUEUE"
+- assertVisible: "Welcome to OccluDeck"

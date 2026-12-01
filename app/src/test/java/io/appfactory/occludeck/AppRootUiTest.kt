@@ -3,12 +3,15 @@ package io.appfactory.occludeck
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import io.appfactory.occludeck.platform.AppTier
@@ -110,7 +113,7 @@ class AppRootUiTest {
 
         composeRule.onNodeWithText("Settings").performClick()
         waitForText("Desk Settings & Tier")
-        composeRule.onNodeWithText("Tier Preview Switcher", ignoreCase = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Subscription & Plan", ignoreCase = true).assertIsDisplayed()
 
         composeRule.onNodeWithText("Desk").performClick()
         waitForText("Today's Desk Queue", ignoreCase = true)
@@ -162,10 +165,16 @@ class AppRootUiTest {
         waitForText("Auto-Occlude (Pro)")
         composeRule.onNodeWithText("Auto-Occlude (Pro)").performClick()
         waitForText("One-Tap Auto-Occlusion (Pro)")
-        composeRule.onNodeWithText("Open Settings").performClick()
+        composeRule.onNodeWithText("View Pro Plans").performClick()
 
-        waitForText("Pro Preview")
-        composeRule.onNodeWithText("Pro Preview").performClick()
+        waitForText("OccluDeck Plans & Pro")
+        val upgradeLabel = if (container.auth.supportsCloudAuth) "Continue with Annual" else "Preview Pro Features"
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(upgradeLabel))
+        waitForText(upgradeLabel)
+        composeRule.onNodeWithText(upgradeLabel).performClick()
+
+        waitForText("Try Pro Preview")
+        composeRule.onNodeWithText("Try Pro Preview").performClick()
         runCatching {
             composeRule.waitUntil(5_000) { container.entitlements.tier.value == AppTier.PRO }
         }.onFailure { err ->
@@ -173,9 +182,7 @@ class AppRootUiTest {
             throw AssertionError("Tier stayed ${container.entitlements.tier.value}. Tree:\n$tree", err)
         }
 
-        composeRule.onNodeWithText("Desk").performClick()
-        waitForText("Occlude Diagram")
-        composeRule.onNodeWithText("Occlude Diagram").performClick()
+        composeRule.onNodeWithContentDescription("Back to settings").performClick()
 
         waitForText("Auto-Occlude")
         composeRule.onNodeWithText("Auto-Occlude").performClick()
