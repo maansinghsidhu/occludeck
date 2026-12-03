@@ -1,5 +1,13 @@
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" width="760" alt="OccluDeck Feature Graphic" />
+
+<!-- SCREENSHOTS:START -->
+## Screenshots
+
+| Screen 1 | Screen 2 | Screen 3 | Screen 4 |
+| :---: | :---: | :---: | :---: |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="210" alt="occludeck screenshot 1" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="210" alt="occludeck screenshot 2" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="210" alt="occludeck screenshot 3" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="210" alt="occludeck screenshot 4" /> |
+<!-- SCREENSHOTS:END -->
 </p>
 
 # OccluDeck
