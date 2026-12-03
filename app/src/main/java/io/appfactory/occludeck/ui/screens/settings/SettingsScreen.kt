@@ -71,6 +71,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.BuildConfig
 import io.appfactory.occludeck.R
 import io.appfactory.occludeck.data.prefs.ThemeMode
 import io.appfactory.occludeck.platform.AppLocaleManager
@@ -174,13 +175,15 @@ fun SettingsScreen(
                 onOpenLicenses = { legalDoc = LegalDocKind.LICENSES },
             )
         }
-        item {
-            DeveloperPreviewSection(
-                expanded = developerExpanded,
-                tier = state.tier,
-                onToggleExpanded = { developerExpanded = !developerExpanded },
-                onSelectTier = controller::setPreviewTier,
-            )
+        if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "foss") {
+            item {
+                DeveloperPreviewSection(
+                    expanded = developerExpanded,
+                    tier = state.tier,
+                    onToggleExpanded = { developerExpanded = !developerExpanded },
+                    onSelectTier = controller::setPreviewTier,
+                )
+            }
         }
         item { Spacer(Modifier.height(16.dp)) }
     }
