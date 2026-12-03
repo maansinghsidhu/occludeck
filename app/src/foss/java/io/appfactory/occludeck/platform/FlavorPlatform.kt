@@ -7,4 +7,6 @@ object FlavorPlatform {
     fun createAuth(context: Context): AccountAuthRepository = PlatformAccountAuthRepository()
 
     fun createVisionEngine(context: Context): DiagramVisionEngine = FossVisionEngine(context)
+
+    fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }

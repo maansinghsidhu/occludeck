@@ -20,6 +20,7 @@ appId: io.appfactory.occludeck
 
 - assertVisible: "OccluDeck Plans & Pro"
 - assertVisible: "FREE FOREVER CORE"
+- takeScreenshot: maestro-artifacts/06_plans
 
 - scrollUntilVisible:
     element: "Preview Pro Features"

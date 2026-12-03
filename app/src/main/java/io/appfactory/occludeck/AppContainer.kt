@@ -18,6 +18,7 @@ import io.appfactory.occludeck.platform.DiagramVisionEngine
 import io.appfactory.occludeck.platform.EntitlementRepository
 import io.appfactory.occludeck.platform.FlavorPlatform
 import io.appfactory.occludeck.platform.ImageStore
+import io.appfactory.occludeck.platform.InAppReviewHelper
 import io.appfactory.occludeck.platform.LocalPreviewEntitlementRepository
 import io.appfactory.occludeck.platform.NoOpVisionEngine
 import io.appfactory.occludeck.platform.ReviewWidgetUpdater
@@ -38,6 +39,7 @@ data class AppDependencies(
     val vision: DiagramVisionEngine,
     val settings: SettingsRepository,
     val voiceFactory: (Context) -> VoiceIO = { ctx -> AndroidVoiceIO(ctx) },
+    val inAppReview: InAppReviewHelper = FlavorPlatform.createInAppReviewHelper(),
 )
 
 /** Navigation targets triggered externally by Share Target or App Shortcuts. */
@@ -62,6 +64,7 @@ class AppContainer(
     val vision: DiagramVisionEngine = deps.vision
     val settings: SettingsRepository = deps.settings
     val voiceFactory: (Context) -> VoiceIO = deps.voiceFactory
+    val inAppReview: InAppReviewHelper = deps.inAppReview
 
     val images = ImageStore(context)
     private val notifyWidget: () -> Unit = { if (widgetUpdates) ReviewWidgetUpdater.request(context) }

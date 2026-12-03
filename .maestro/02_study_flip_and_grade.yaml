@@ -15,6 +15,7 @@ appId: io.appfactory.occludeck
 
 - tapOn: "Show Answer"
 - assertVisible: "Good"
+- takeScreenshot: maestro-artifacts/05_study_answer
 - tapOn: "Good"
 
 - tapOn: "Stats"
