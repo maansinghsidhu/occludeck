@@ -3,6 +3,7 @@ package io.appfactory.occludeck.ui.screens.settings
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,19 +45,58 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.ui.components.IndexCard
 import io.appfactory.occludeck.ui.components.OccluDeskHeroIllustration
 import io.appfactory.occludeck.ui.components.SectionLabel
 import io.appfactory.occludeck.ui.theme.DeckTheme
 
-private enum class BillingPlanOption(val title: String, val price: String, val caption: String, val badge: String?) {
-    MONTHLY("Monthly", "$3.99 / mo", "Flexible month-to-month access", null),
-    YEARLY("Annual", "$24.99 / yr", "Best value for exam & semester prep", "SAVE 48%"),
-    LIFETIME("Lifetime", "$49.99 once", "Pay once, keep Pro forever", "ONE-TIME"),
+private enum class BillingPlanOption {
+    MONTHLY,
+    YEARLY,
+    LIFETIME,
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_title
+                YEARLY -> R.string.plan_yearly_title
+                LIFETIME -> R.string.plan_lifetime_title
+            }
+
+    @get:StringRes
+    val priceRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_price
+                YEARLY -> R.string.plan_yearly_price
+                LIFETIME -> R.string.plan_lifetime_price
+            }
+
+    @get:StringRes
+    val captionRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_caption
+                YEARLY -> R.string.plan_yearly_caption
+                LIFETIME -> R.string.plan_lifetime_caption
+            }
+
+    @get:StringRes
+    val badgeRes: Int?
+        get() =
+            when (this) {
+                MONTHLY -> null
+                YEARLY -> R.string.plan_yearly_badge
+                LIFETIME -> R.string.plan_lifetime_badge
+            }
 }
 
 @Composable
@@ -94,7 +134,12 @@ fun SubscriptionScreen(
                 selectedPlan = selectedPlan,
                 onUpgradeClick = {
                     if (state.supportsCloudAuth && state.billingLive) {
-                        onShowMessage("Opening Play Store checkout for ${selectedPlan.title}…")
+                        onShowMessage(
+                            context.getString(
+                                R.string.plans_checkout_opening,
+                                context.getString(selectedPlan.titleRes),
+                            ),
+                        )
                     } else {
                         showPreviewPrompt = true
                     }
@@ -133,10 +178,10 @@ fun SubscriptionScreen(
 private fun SubscriptionTopBar(onBack: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back to settings")
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.plans_cd_back))
         }
         Text(
-            "OccluDeck Plans & Pro",
+            stringResource(R.string.plans_top_title),
             style = MaterialTheme.typography.headlineSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -165,7 +210,7 @@ private fun PlanStatusHeroCard(tier: AppTier, supportsCloudAuth: Boolean) {
                     },
                 ) {
                     Text(
-                        text = if (isPro) "PRO ACTIVE" else "FREE PLAN",
+                        text = stringResource(if (isPro) R.string.plans_badge_pro else R.string.plans_badge_free),
                         style = MaterialTheme.typography.labelSmall,
                         color =
                         if (isPro) {
@@ -177,16 +222,17 @@ private fun PlanStatusHeroCard(tier: AppTier, supportsCloudAuth: Boolean) {
                     )
                 }
                 Text(
-                    text = if (isPro) "All On-Device Pro Tools Ready" else "Upgrade Your Study Studio",
+                    text =
+                    stringResource(
+                        if (isPro) R.string.plans_hero_pro_title else R.string.plans_hero_free_title,
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
                     text =
-                    if (supportsCloudAuth) {
-                        "Every Pro vision and voice workflow runs 100% locally on your phone with zero ads."
-                    } else {
-                        "Open-source FOSS edition with zero ads or tracking. All Pro vision & voice tools run locally."
-                    },
+                    stringResource(
+                        if (supportsCloudAuth) R.string.plans_hero_play_desc else R.string.plans_hero_foss_desc,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -199,25 +245,25 @@ private fun PlanStatusHeroCard(tier: AppTier, supportsCloudAuth: Boolean) {
 private fun PlanComparisonCard() {
     val freeFeatures =
         listOf(
-            "FSRS-5 spaced repetition, retention curves & 84-day heatmap",
-            "Manual Image Occlusion Studio with pinch-zoom & Hide-All",
-            "Markdown + offline inline LaTeX math cards",
-            "Bidirectional Anki .apkg import/export & JSON backup",
-            "Glance home-screen review widget & Android Share Target",
+            stringResource(R.string.plans_free_feature_1),
+            stringResource(R.string.plans_free_feature_2),
+            stringResource(R.string.plans_free_feature_3),
+            stringResource(R.string.plans_free_feature_4),
+            stringResource(R.string.plans_free_feature_5),
         )
     val proFeatures =
         listOf(
-            "One-Tap Vision Auto-Occlusion on anatomy, circuit & map diagrams",
-            "Snap-Notes-to-Atomic-Cards from textbook & whiteboard photos",
-            "Batch Multi-Page Deck Builder (1–20 pages with duplicate detection)",
-            "Hands-Free Offline Voice-Recall Grading & spoken prompts",
+            stringResource(R.string.plans_pro_feature_1),
+            stringResource(R.string.plans_pro_feature_2),
+            stringResource(R.string.plans_pro_feature_3),
+            stringResource(R.string.plans_pro_feature_4),
         )
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("Free Forever Core")
+        SectionLabel(stringResource(R.string.plans_free_heading))
         Spacer(Modifier.height(6.dp))
         freeFeatures.forEach { FeatureCheckRow(text = it, isProAccent = false) }
         Spacer(Modifier.height(12.dp))
-        SectionLabel("OccluDeck Pro (100% On-Device)")
+        SectionLabel(stringResource(R.string.plans_pro_heading))
         Spacer(Modifier.height(6.dp))
         proFeatures.forEach { FeatureCheckRow(text = it, isProAccent = true) }
     }
@@ -245,7 +291,7 @@ private fun FeatureCheckRow(text: String, isProAccent: Boolean) {
 @Composable
 private fun PricingPreviewSection(selected: BillingPlanOption, onSelect: (BillingPlanOption) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel("Plan Options")
+        SectionLabel(stringResource(R.string.plans_options_heading))
         BillingPlanOption.entries.forEach { option ->
             val isSelected = option == selected
             val borderColor =
@@ -271,14 +317,14 @@ private fun PricingPreviewSection(selected: BillingPlanOption, onSelect: (Billin
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Text(option.title, style = MaterialTheme.typography.titleMedium)
-                            option.badge?.let { badge ->
+                            Text(stringResource(option.titleRes), style = MaterialTheme.typography.titleMedium)
+                            option.badgeRes?.let { badgeRes ->
                                 Surface(
                                     shape = MaterialTheme.shapes.extraSmall,
                                     color = MaterialTheme.colorScheme.secondaryContainer,
                                 ) {
                                     Text(
-                                        badge,
+                                        stringResource(badgeRes),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -287,7 +333,7 @@ private fun PricingPreviewSection(selected: BillingPlanOption, onSelect: (Billin
                             }
                         }
                         Text(
-                            option.caption,
+                            stringResource(option.captionRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -297,11 +343,11 @@ private fun PricingPreviewSection(selected: BillingPlanOption, onSelect: (Billin
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text(option.price, style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(option.priceRes), style = MaterialTheme.typography.titleSmall)
                         if (isSelected) {
                             Icon(
                                 Icons.Outlined.Check,
-                                contentDescription = "Selected plan",
+                                contentDescription = stringResource(R.string.plans_cd_selected),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -325,6 +371,7 @@ private fun SubscriptionActionsCard(
     onOpenPrivacy: () -> Unit,
     onOpenTerms: () -> Unit,
 ) {
+    val selectedTitle = stringResource(selectedPlan.titleRes)
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
         if (state.supportsCloudAuth) {
             Button(
@@ -336,9 +383,9 @@ private fun SubscriptionActionsCard(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     if (state.tier == AppTier.PRO) {
-                        "Pro Active (${selectedPlan.title})"
+                        stringResource(R.string.plans_btn_pro_active, selectedTitle)
                     } else {
-                        "Continue with ${selectedPlan.title}"
+                        stringResource(R.string.plans_btn_continue_with, selectedTitle)
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -357,7 +404,7 @@ private fun SubscriptionActionsCard(
                 ) {
                     Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Restore Purchases")
+                    Text(stringResource(R.string.plans_btn_restore))
                 }
                 OutlinedButton(
                     onClick = onManagePlaySubscription,
@@ -365,14 +412,14 @@ private fun SubscriptionActionsCard(
                 ) {
                     Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Manage Subscription")
+                    Text(stringResource(R.string.plans_btn_manage))
                 }
             }
         } else {
-            Text("FOSS Edition Notice", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.plans_foss_notice_title), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(4.dp))
             Text(
-                "This F-Droid / GitHub build ships with zero billing libraries. Evaluate all Pro tools locally.",
+                stringResource(R.string.plans_foss_notice_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -380,13 +427,25 @@ private fun SubscriptionActionsCard(
             Button(onClick = onUpgradeClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(if (state.tier == AppTier.PRO) "Pro Preview Active" else "Preview Pro Features")
+                Text(
+                    stringResource(
+                        if (state.tier == AppTier.PRO) {
+                            R.string.plans_btn_pro_preview_active
+                        } else {
+                            R.string.plans_btn_preview_pro
+                        },
+                    ),
+                )
             }
         }
         Spacer(Modifier.height(6.dp))
         FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            TextButton(onClick = onOpenTerms, modifier = Modifier.heightIn(min = 48.dp)) { Text("Terms of Service") }
-            TextButton(onClick = onOpenPrivacy, modifier = Modifier.heightIn(min = 48.dp)) { Text("Privacy Policy") }
+            TextButton(onClick = onOpenTerms, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.settings_btn_terms))
+            }
+            TextButton(onClick = onOpenPrivacy, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.settings_btn_privacy_policy))
+            }
         }
     }
 }
@@ -399,26 +458,23 @@ private fun ProPreviewOfferDialog(
     onDismiss: () -> Unit,
     onActivatePreview: () -> Unit,
 ) {
+    val planTitle = stringResource(plan.titleRes)
+    val planPrice = stringResource(plan.priceRes)
     val bodyText =
         when {
-            !supportsCloudAuth && isAlreadyPro ->
-                "Pro Preview is already active on this FOSS build. All on-device Pro tools are unlocked."
-            !supportsCloudAuth ->
-                "Unlock Pro Preview locally on this open-source build to evaluate Auto-Occlusion, Snap Notes, " +
-                    "Batch Builder, and Voice Recall immediately."
-            isAlreadyPro ->
-                "You already have Pro Preview unlocked on this device. Google Play subscriptions for " +
-                    "${plan.title} (${plan.price}) will connect here at store launch."
-            else ->
-                "Play Store checkout for ${plan.title} (${plan.price}) is being finalized for launch. " +
-                    "You can unlock Pro Preview locally right now to test every Pro tool immediately."
+            !supportsCloudAuth && isAlreadyPro -> stringResource(R.string.plans_dialog_foss_pro)
+            !supportsCloudAuth -> stringResource(R.string.plans_dialog_foss_free)
+            isAlreadyPro -> stringResource(R.string.plans_dialog_play_pro, planTitle, planPrice)
+            else -> stringResource(R.string.plans_dialog_play_free, planTitle, planPrice)
         }
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
         title = {
             Text(
-                if (supportsCloudAuth) "Pro Checkout Preview" else "Local Pro Preview",
+                stringResource(
+                    if (supportsCloudAuth) R.string.plans_dialog_title_play else R.string.plans_dialog_title_foss,
+                ),
                 style = MaterialTheme.typography.headlineSmall,
             )
         },
@@ -426,15 +482,19 @@ private fun ProPreviewOfferDialog(
         confirmButton = {
             if (!isAlreadyPro) {
                 Button(onClick = onActivatePreview, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Try Pro Preview")
+                    Text(stringResource(R.string.plans_btn_try_pro))
                 }
             } else {
-                Button(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Done") }
+                Button(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.action_done))
+                }
             }
         },
         dismissButton = {
             if (!isAlreadyPro) {
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Not now") }
+                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.action_not_now))
+                }
             }
         },
     )
@@ -446,6 +506,6 @@ private fun openPlaySubscriptions(context: Context, onShowMessage: (String) -> U
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     runCatching { context.startActivity(intent) }.onFailure {
-        onShowMessage("Could not open Google Play subscriptions on this device.")
+        onShowMessage(context.getString(R.string.plans_open_error))
     }
 }

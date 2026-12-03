@@ -1,10 +1,14 @@
 package io.appfactory.occludeck.ui.screens.auth
 
 import android.app.Activity
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.occludeck.AppContainer
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.platform.AccountState
+import io.appfactory.occludeck.platform.AppLocaleManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -93,7 +97,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                         it.copy(
                             busy = false,
                             authCompleted = true,
-                            bannerMessage = "Signed in as ${signedIn.displayName}",
+                            bannerMessage = container.str(R.string.auth_msg_signed_in_as, signedIn.displayName),
                             bannerIsError = false,
                         )
                     }
@@ -102,7 +106,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                     form.update {
                         it.copy(
                             busy = false,
-                            bannerMessage = err.message ?: "Google sign-in could not be completed.",
+                            bannerMessage = err.message ?: container.str(R.string.auth_msg_google_failed),
                             bannerIsError = true,
                         )
                     }
@@ -114,8 +118,9 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
     fun submitEmailAuth() {
         val cur = form.value
         if (cur.busy) return
-        val emailErr = validateEmail(cur.email)
-        val passErr = validatePassword(cur.password)
+        val localizedContext = AppLocaleManager.wrapContext(container.context)
+        val emailErr = validateEmail(cur.email, localizedContext)
+        val passErr = validatePassword(cur.password, localizedContext)
         if (emailErr != null || passErr != null) {
             form.update { it.copy(emailError = emailErr, passwordError = passErr) }
             return
@@ -135,7 +140,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                             busy = false,
                             password = "",
                             authCompleted = true,
-                            bannerMessage = "Signed in as ${signedIn.displayName}",
+                            bannerMessage = container.str(R.string.auth_msg_signed_in_as, signedIn.displayName),
                             bannerIsError = false,
                         )
                     }
@@ -144,7 +149,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                     form.update {
                         it.copy(
                             busy = false,
-                            bannerMessage = err.message ?: "Authentication failed. Please try again.",
+                            bannerMessage = err.message ?: container.str(R.string.auth_msg_auth_failed),
                             bannerIsError = true,
                         )
                     }
@@ -155,7 +160,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
 
     fun sendPasswordReset(targetEmail: String) {
         if (form.value.busy) return
-        val emailErr = validateEmail(targetEmail)
+        val emailErr = validateEmail(targetEmail, AppLocaleManager.wrapContext(container.context))
         if (emailErr != null) {
             form.update { it.copy(bannerMessage = emailErr, bannerIsError = true) }
             return
@@ -167,9 +172,9 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                 onSuccess = {
                     val note =
                         if (container.auth.isFirebaseConfigured) {
-                            "Password reset link sent to ${targetEmail.trim()}."
+                            container.str(R.string.auth_msg_reset_sent, targetEmail.trim())
                         } else {
-                            "Preview mode: password reset simulated for ${targetEmail.trim()}."
+                            container.str(R.string.auth_msg_reset_preview, targetEmail.trim())
                         }
                     form.update { it.copy(busy = false, bannerMessage = note, bannerIsError = false) }
                 },
@@ -177,7 +182,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                     form.update {
                         it.copy(
                             busy = false,
-                            bannerMessage = err.message ?: "Could not send password reset email.",
+                            bannerMessage = err.message ?: container.str(R.string.auth_msg_reset_failed),
                             bannerIsError = true,
                         )
                     }
@@ -185,24 +190,25 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
             )
         }
     }
+}
 
-    internal companion object {
-        private val EMAIL_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
-        private const val MIN_PASSWORD_LEN = 6
+private fun AppContainer.str(@StringRes id: Int, vararg args: Any): String =
+    AppLocaleManager.wrapContext(context).getString(id, *args)
 
-        fun validateEmail(raw: String): String? {
-            val trimmed = raw.trim()
-            return when {
-                trimmed.isEmpty() -> "Enter your email address."
-                !EMAIL_REGEX.matches(trimmed) -> "Enter a valid email address."
-                else -> null
-            }
-        }
+private val EMAIL_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+private const val MIN_AUTH_PASSWORD_LEN = 6
 
-        fun validatePassword(raw: String): String? = when {
-            raw.isEmpty() -> "Enter your password."
-            raw.length < MIN_PASSWORD_LEN -> "Password must be at least $MIN_PASSWORD_LEN characters."
-            else -> null
-        }
+private fun validateEmail(raw: String, context: Context): String? {
+    val trimmed = raw.trim()
+    return when {
+        trimmed.isEmpty() -> context.getString(R.string.auth_err_email_empty)
+        !EMAIL_REGEX.matches(trimmed) -> context.getString(R.string.auth_err_email_invalid)
+        else -> null
     }
+}
+
+private fun validatePassword(raw: String, context: Context): String? = when {
+    raw.isEmpty() -> context.getString(R.string.auth_err_password_empty)
+    raw.length < MIN_AUTH_PASSWORD_LEN -> context.getString(R.string.auth_err_password_short, MIN_AUTH_PASSWORD_LEN)
+    else -> null
 }

@@ -31,11 +31,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.fsrs.HeatmapDay
 import io.appfactory.occludeck.domain.fsrs.RetentionCurvePoint
 import io.appfactory.occludeck.domain.fsrs.StudyStatsSnapshot
@@ -56,9 +58,9 @@ fun StatsScreen(controller: StatsViewModel, modifier: Modifier = Modifier) {
     ) {
         item {
             Column {
-                Text("FSRS-5 Retention & Streaks", style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.stats_title), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    "${stats.totalReviews} lifetime reviews · ${stats.dueNow} due right now",
+                    stringResource(R.string.stats_subtitle, stats.totalReviews, stats.dueNow),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -75,20 +77,44 @@ fun StatsScreen(controller: StatsViewModel, modifier: Modifier = Modifier) {
 @Composable
 private fun HeroMetricsCard(stats: StudyStatsSnapshot) {
     IndexCard(modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("Memory Telemetry")
+        SectionLabel(stringResource(R.string.stats_section_telemetry))
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            MetricCell("Streak", "${stats.currentStreakDays}d", Modifier.weight(1f))
-            MetricCell("Best", "${stats.longestStreakDays}d", Modifier.weight(1f))
-            MetricCell("Today", "${stats.reviewsToday}", Modifier.weight(1f))
-            MetricCell("Recall", "${stats.avgRetrievabilityPct}%", Modifier.weight(1f))
+            MetricCell(
+                stringResource(R.string.stats_metric_streak),
+                stringResource(R.string.stats_days_suffix, stats.currentStreakDays),
+                Modifier.weight(1f),
+            )
+            MetricCell(
+                stringResource(R.string.stats_metric_best),
+                stringResource(R.string.stats_days_suffix, stats.longestStreakDays),
+                Modifier.weight(1f),
+            )
+            MetricCell(stringResource(R.string.stats_metric_today), "${stats.reviewsToday}", Modifier.weight(1f))
+            MetricCell(
+                stringResource(R.string.stats_metric_recall),
+                stringResource(R.string.stats_pct_suffix, stats.avgRetrievabilityPct),
+                Modifier.weight(1f),
+            )
         }
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            MetricCell("Avg Stability", "${"%.1f".format(Locale.US, stats.avgStabilityDays)}d", Modifier.weight(1f))
-            MetricCell("Pass Rate", "${stats.overallRetentionPct}%", Modifier.weight(1f))
-            MetricCell("Mature Pass", "${stats.matureRetentionPct}%", Modifier.weight(1f))
-            MetricCell("Total Cards", "${stats.totalCards}", Modifier.weight(1f))
+            MetricCell(
+                stringResource(R.string.stats_metric_avg_stability),
+                "${"%.1f".format(Locale.US, stats.avgStabilityDays)}d",
+                Modifier.weight(1f),
+            )
+            MetricCell(
+                stringResource(R.string.stats_metric_pass_rate),
+                stringResource(R.string.stats_pct_suffix, stats.overallRetentionPct),
+                Modifier.weight(1f),
+            )
+            MetricCell(
+                stringResource(R.string.stats_metric_mature_pass),
+                stringResource(R.string.stats_pct_suffix, stats.matureRetentionPct),
+                Modifier.weight(1f),
+            )
+            MetricCell(stringResource(R.string.stats_metric_total_cards), "${stats.totalCards}", Modifier.weight(1f))
         }
     }
 }
@@ -119,8 +145,8 @@ private fun StreakHeatmapCard(stats: StudyStatsSnapshot) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionLabel("84-Day Study Heatmap")
-            Text("$active84 reviews", style = MaterialTheme.typography.labelMedium)
+            SectionLabel(stringResource(R.string.stats_section_heatmap))
+            Text(stringResource(R.string.stats_heatmap_reviews, active84), style = MaterialTheme.typography.labelMedium)
         }
         Spacer(Modifier.height(10.dp))
         HeatmapGridCanvas(days = stats.heatmapDays, ink = ink, accent = colors.again, emptyColor = colors.desk)
@@ -130,7 +156,11 @@ private fun StreakHeatmapCard(stats: StudyStatsSnapshot) {
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Less  ", style = MaterialTheme.typography.labelSmall)
+            Text(
+                stringResource(R.string.stats_heatmap_less),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(end = 6.dp),
+            )
             listOf(colors.desk, ink.copy(alpha = 0.30f), ink.copy(alpha = 0.65f), ink, colors.again).forEach { tint ->
                 Box(
                     modifier =
@@ -140,7 +170,11 @@ private fun StreakHeatmapCard(stats: StudyStatsSnapshot) {
                         .background(tint, RoundedCornerShape(2.dp)),
                 )
             }
-            Text("  More", style = MaterialTheme.typography.labelSmall)
+            Text(
+                stringResource(R.string.stats_heatmap_more),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(start = 6.dp),
+            )
         }
     }
 }
@@ -149,13 +183,14 @@ private fun StreakHeatmapCard(stats: StudyStatsSnapshot) {
 private fun HeatmapGridCanvas(days: List<HeatmapDay>, ink: Color, accent: Color, emptyColor: Color) {
     val total = days.sumOf { it.count }
     val activeDays = days.count { it.count > 0 }
+    val heatmapCd = stringResource(R.string.stats_heatmap_cd, total, activeDays)
     Canvas(
         modifier =
         Modifier
             .fillMaxWidth()
             .height(104.dp)
             .semantics {
-                contentDescription = "84-day study heatmap: $total reviews across $activeDays active days"
+                contentDescription = heatmapCd
             },
     ) {
         val cols = 12
@@ -196,8 +231,13 @@ private fun ForgettingCurveCard(stats: StudyStatsSnapshot) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionLabel("FSRS-5 Retention Curve (0–30d)", modifier = Modifier.weight(1f))
-            Text("Target 90%", style = MaterialTheme.typography.labelSmall, color = colors.again, maxLines = 1)
+            SectionLabel(stringResource(R.string.stats_section_curve), modifier = Modifier.weight(1f))
+            Text(
+                stringResource(R.string.stats_target_90),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.again,
+                maxLines = 1,
+            )
         }
         Spacer(Modifier.height(10.dp))
         ForgettingCurveCanvas(
@@ -209,9 +249,13 @@ private fun ForgettingCurveCard(stats: StudyStatsSnapshot) {
         )
         Spacer(Modifier.height(8.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("0d", style = MaterialTheme.typography.labelSmall)
-            Text("Avg S vs Mature S", style = MaterialTheme.typography.labelSmall, color = colors.easy)
-            Text("30d", style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.stats_curve_0d), style = MaterialTheme.typography.labelSmall)
+            Text(
+                stringResource(R.string.stats_curve_legend),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.easy,
+            )
+            Text(stringResource(R.string.stats_curve_30d), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
@@ -224,13 +268,14 @@ private fun ForgettingCurveCanvas(
     targetColor: Color,
     gridColor: Color,
 ) {
+    val curveCd = stringResource(R.string.stats_curve_cd)
     Canvas(
         modifier =
         Modifier
             .fillMaxWidth()
             .height(136.dp)
             .semantics {
-                contentDescription = "FSRS-5 30-day forgetting curve compared with 90 percent retention target"
+                contentDescription = curveCd
             },
     ) {
         if (points.size < 2) return@Canvas
@@ -271,16 +316,16 @@ private fun MaturityAndRatingsCard(stats: StudyStatsSnapshot) {
     val maxRating = (stats.ratingCounts.values.maxOrNull() ?: 1).coerceAtLeast(1)
 
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("Card Maturity")
+        SectionLabel(stringResource(R.string.stats_section_maturity))
         Spacer(Modifier.height(6.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            MetricCell("New", "${stats.newCards}", Modifier.weight(1f))
-            MetricCell("Learning", "${stats.learningCards}", Modifier.weight(1f))
-            MetricCell("Review", "${stats.reviewCards}", Modifier.weight(1f))
-            MetricCell("Mature (21d+)", "${stats.matureCards}", Modifier.weight(1f))
+            MetricCell(stringResource(R.string.stats_maturity_new), "${stats.newCards}", Modifier.weight(1f))
+            MetricCell(stringResource(R.string.stats_maturity_learning), "${stats.learningCards}", Modifier.weight(1f))
+            MetricCell(stringResource(R.string.stats_maturity_review), "${stats.reviewCards}", Modifier.weight(1f))
+            MetricCell(stringResource(R.string.stats_maturity_mature), "${stats.matureCards}", Modifier.weight(1f))
         }
         Spacer(Modifier.height(14.dp))
-        SectionLabel("Rating Distribution")
+        SectionLabel(stringResource(R.string.stats_section_ratings))
         Spacer(Modifier.height(6.dp))
         Rating.entries.forEach { rating ->
             val count = stats.ratingCounts[rating] ?: 0
@@ -297,7 +342,7 @@ private fun MaturityAndRatingsCard(stats: StudyStatsSnapshot) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    rating.label,
+                    stringResource(rating.labelRes),
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.widthIn(min = 52.dp),
                 )

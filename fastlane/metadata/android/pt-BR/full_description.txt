@@ -1,0 +1,21 @@
+Domine diagramas, fórmulas e anotações de aula com repetição espaçada FSRS-5 offline e oclusão de imagem instantânea — zero anúncios, zero rastreamento e sem cadastro obrigatório.
+Fotografe um diagrama de livro, quadro branco ou captura de tela para ocultar rótulos, transforme anotações em flashcards atômicos de recordação ativa e mantenha controle total com exportação bidirecional Anki .apkg e backups JSON.
+Feito para estudantes de medicina, STEM e idiomas que querem foco nítido como no papel em qualquer lugar — até em modo avião.
+
+RECURSOS GRATUITOS
+- Motor de Repetição Espaciada FSRS-5: Algoritmo científico FSRS com curvas de retenção, prévia de intervalos e mapa de calor de 84 dias.
+- Estúdio de Oclusão de Imagem: Capture diagramas e notas com CameraX ou importe qualquer imagem, depois desenhe, mova ou redimensione máscaras com pinça suave e modos Ocultar Tudo / Ocultar Um.
+- Markdown, LaTeX Offline e Anki .apkg: Formate cartões ricos com matemática LaTeX offline e importe ou exporte baralhos .apkg padrão ou backups JSON sem aprisionamento.
+- Superpoderes Nativos do Android: Vire e avalie cartões pendentes direto do Widget Glance na tela inicial, compartilhe capturas para oclusão e abra rápido com Atalhos do App.
+- Visual Tátil de Fichas na Mesa: Modo claro Alabastro Quente e modo escuro Grafite-Tinta (Sistema / Claro / Escuro) com linhas pautadas, máscaras carmesim, destaque Material You opcional e retorno tátil.
+
+RECURSOS PRO (100% NO DISPOSITIVO)
+- Auto-Oclusão de Diagramas em Um Toque: Detecta automaticamente rótulos de texto e caixas em anatomia, circuitos e mapas para gerar máscaras em um toque.
+- Notas para Cartões Atômicos (Snap Notes): Extrai texto impresso ou manuscrito de cadernos e quadros para criar cartões diretos de P&R e Lacunas — nunca parágrafos inchados.
+- Construtor em Lote Multi-Páginas: Processe de 1 a 20 páginas fotografadas em um único lote em segundo plano com detecção automática de duplicatas.
+- Avaliação por Voz Offline: Fale suas respostas em voz alta durante sessões mãos-livres usando reconhecimento de voz local e pontuação semântica.
+
+PROMESSA DE PRIVACIDADE E CÓDIGO ABERTO
+- Zero anúncios, zero rastreadores, zero telemetria e sem tela obrigatória de login — abre direto na sua Mesa de Estudos.
+- Compilações FOSS de código aberto (F-Droid / IzzyOnDroid / GitHub Releases) não pedem permissão de internet e usam Tesseract OCR (Apache-2.0); seus baralhos, diagramas e histórico ficam 100% no dispositivo.
+- Compilações da Google Play usam armazenamento local offline por padrão com ML Kit integrado; sincronização opcional com Google ou E-mail e exclusão total da conta ficam em Ajustes.

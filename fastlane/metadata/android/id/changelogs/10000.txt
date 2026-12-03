@@ -1,0 +1,8 @@
+OccluDeck v1.0.0 — Rilis Awal
+
+- Mesin pengulangan berjarak FSRS-5 dengan kurva retensi & peta 84 hari
+- Studio oklusi gambar manual & otomatis sekali ketuk (Semua / Satu)
+- Markdown + LaTeX offline serta ekspor Anki .apkg + cadangan JSON
+- Snap-Notes ke kartu atomik, Pembuat Massal (1-20 hal.) & Suara Offline
+- Widget Glance layar utama, Target Berbagi & Pintasan Aplikasi
+- Tema Kartu Indeks (Sistem / Terang / Gelap) & sinkronisasi opsional

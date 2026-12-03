@@ -3,14 +3,17 @@ package io.appfactory.occludeck.ui.screens.settings
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.occludeck.AppContainer
 import io.appfactory.occludeck.BuildConfig
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.data.backup.CloudBackupCodec
 import io.appfactory.occludeck.data.prefs.ThemeMode
 import io.appfactory.occludeck.data.prefs.UserSettings
 import io.appfactory.occludeck.platform.AccountState
+import io.appfactory.occludeck.platform.AppLocaleManager
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.AuthProviderKind
 import io.appfactory.occludeck.platform.CloudSyncPayload
@@ -114,14 +117,17 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             ),
         )
 
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocaleManager.wrapContext(container.context).getString(id, *args)
+
     fun setPreviewTier(tier: AppTier) {
         viewModelScope.launch {
             container.entitlements.setPreviewTier(tier)
             status.value =
                 if (tier == AppTier.PRO) {
-                    "Pro Preview active: Auto-Occlusion, Snap Notes, Batch Builder & Voice Recall unlocked"
+                    str(R.string.settings_msg_pro_preview_active)
                 } else {
-                    "Switched to Free plan"
+                    str(R.string.settings_msg_switched_free)
                 }
         }
     }
@@ -133,9 +139,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             container.entitlements.refreshEntitlements()
             status.value =
                 if (container.entitlements.tier.value == AppTier.PRO) {
-                    "Pro access confirmed on this device."
+                    str(R.string.settings_msg_pro_confirmed)
                 } else {
-                    "No active Google Play Pro purchase found on this device."
+                    str(R.string.settings_msg_no_pro_purchase)
                 }
             busy.value = false
         }
@@ -162,7 +168,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     container.cloudBackup.buildSnapshotJson(currentPrefs)
                 }
             if (!CloudBackupCodec.fitsCloudLimit(json)) {
-                status.value = "Library exceeds 512 KB cloud snapshot limit; export an .apkg archive instead."
+                status.value = str(R.string.settings_msg_cloud_limit)
                 busy.value = false
                 return@launch
             }
@@ -183,8 +189,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             val result = container.auth.syncBackup(payload)
             status.value =
                 result.fold(
-                    onSuccess = { "Synced ${it.itemCount} card(s) and preferences to cloud." },
-                    onFailure = { it.message ?: "Cloud sync could not complete." },
+                    onSuccess = { str(R.string.settings_msg_synced_cards, it.itemCount) },
+                    onFailure = { it.message ?: str(R.string.settings_msg_sync_failed) },
                 )
             busy.value = false
         }
@@ -197,17 +203,17 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             val fetchRes = container.auth.fetchBackup()
             status.value =
                 if (fetchRes.isFailure) {
-                    fetchRes.exceptionOrNull()?.message ?: "Could not fetch cloud backup."
+                    fetchRes.exceptionOrNull()?.message ?: str(R.string.settings_msg_fetch_failed)
                 } else {
                     val payload = fetchRes.getOrNull()
                     if (payload == null) {
-                        "No cloud backup found for this account yet."
+                        str(R.string.settings_msg_no_cloud_backup)
                     } else {
                         CloudBackupCodec.decode(payload.payloadJson).mapCatching { snapshot ->
                             withContext(Dispatchers.IO) { container.cloudBackup.restoreSnapshot(snapshot) }
                         }.fold(
-                            onSuccess = { "Restored ${it.addedDecks} deck(s) and ${it.addedCards} card(s)." },
-                            onFailure = { "Cloud backup format could not be restored." },
+                            onSuccess = { str(R.string.settings_msg_restored_cards, it.addedDecks, it.addedCards) },
+                            onFailure = { str(R.string.settings_msg_restore_format_failed) },
                         )
                     }
                 }
@@ -218,7 +224,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun signOut() {
         viewModelScope.launch {
             container.auth.signOut()
-            status.value = "Signed out. All local decks remain safe on your device."
+            status.value = str(R.string.settings_msg_signed_out)
         }
     }
 
@@ -232,7 +238,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     when (outcome) {
                         DeleteAccountOutcome.Deleted -> {
                             reauthPrompt.value = null
-                            status.value = "Cloud account deleted. Local decks remain offline."
+                            status.value = str(R.string.settings_msg_account_deleted)
                         }
                         is DeleteAccountOutcome.RequiresReauth -> {
                             reauthPrompt.value = ReauthPromptState(outcome.providerKind, outcome.message)
@@ -240,7 +246,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     }
                 },
                 onFailure = { err ->
-                    status.value = err.message ?: "Could not delete cloud account."
+                    status.value = err.message ?: str(R.string.settings_msg_delete_failed)
                 },
             )
             busy.value = false
@@ -260,23 +266,32 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                 }
             if (reauthRes.isFailure) {
                 reauthPrompt.value =
-                    prompt.copy(errorMessage = reauthRes.exceptionOrNull()?.message ?: "Verification failed.")
+                    prompt.copy(
+                        errorMessage = reauthRes.exceptionOrNull()?.message ?: str(R.string.settings_msg_reauth_failed),
+                    )
             } else {
                 container.auth.deleteAccount().fold(
                     onSuccess = { outcome ->
                         when (outcome) {
                             DeleteAccountOutcome.Deleted -> {
                                 reauthPrompt.value = null
-                                status.value = "Cloud account deleted. Local decks remain offline."
+                                status.value = str(R.string.settings_msg_account_deleted)
                             }
                             is DeleteAccountOutcome.RequiresReauth -> {
                                 reauthPrompt.value =
-                                    ReauthPromptState(outcome.providerKind, outcome.message, "Please re-verify again.")
+                                    ReauthPromptState(
+                                        outcome.providerKind,
+                                        outcome.message,
+                                        str(R.string.settings_msg_reauth_again),
+                                    )
                             }
                         }
                     },
                     onFailure = { err ->
-                        reauthPrompt.value = prompt.copy(errorMessage = err.message ?: "Account deletion failed.")
+                        reauthPrompt.value =
+                            prompt.copy(
+                                errorMessage = err.message ?: str(R.string.settings_msg_delete_failed),
+                            )
                     },
                 )
             }
@@ -299,13 +314,13 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(uri)?.use { out ->
                             container.apkgExporter.export(cards, names, out)
-                        } ?: error("Cannot write selected file")
+                        } ?: error(str(R.string.settings_msg_export_write_error))
                     }
                 }
             status.value =
                 res.fold(
-                    onSuccess = { "Exported $it Anki note(s) to .apkg" },
-                    onFailure = { it.message ?: "Export failed" },
+                    onSuccess = { str(R.string.settings_msg_exported_apkg, it) },
+                    onFailure = { it.message ?: str(R.string.settings_msg_export_failed) },
                 )
             busy.value = false
         }
@@ -320,13 +335,13 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     runCatching {
                         context.contentResolver.openInputStream(uri)?.use { stream ->
                             container.apkgImporter.import(stream).getOrThrow()
-                        } ?: error("Cannot open selected file")
+                        } ?: error(str(R.string.settings_msg_import_read_error))
                     }
                 }
             status.value =
                 res.fold(
-                    onSuccess = { "Imported ${it.cards} card(s) across ${it.decks} deck(s)" },
-                    onFailure = { it.message ?: "Import failed" },
+                    onSuccess = { str(R.string.settings_msg_imported_apkg, it.cards, it.decks) },
+                    onFailure = { it.message ?: str(R.string.settings_msg_import_failed) },
                 )
             busy.value = false
         }
@@ -343,14 +358,14 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                         val (json, count) = container.cloudBackup.buildSnapshotJson(prefs)
                         context.contentResolver.openOutputStream(uri)?.use { out ->
                             out.write(json.toByteArray(Charsets.UTF_8))
-                        } ?: error("Cannot write JSON backup")
+                        } ?: error(str(R.string.settings_msg_json_write_error))
                         count
                     }
                 }
             status.value =
                 res.fold(
-                    onSuccess = { "Exported JSON backup ($it cards)" },
-                    onFailure = { it.message ?: "JSON backup export failed" },
+                    onSuccess = { str(R.string.settings_msg_exported_json, it) },
+                    onFailure = { it.message ?: str(R.string.settings_msg_json_failed) },
                 )
             busy.value = false
         }
@@ -366,7 +381,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     context.cacheDir.listFiles()?.forEach { child -> child.deleteRecursively() }
                     (bytes / 1024L).coerceAtLeast(0L)
                 }
-            status.value = "Cleared temporary cache ($freedKb KB freed). Diagrams & decks untouched."
+            status.value = str(R.string.settings_msg_cache_cleared, freedKb)
             busy.value = false
         }
     }

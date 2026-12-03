@@ -52,10 +52,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.ImageStore
 import io.appfactory.occludeck.ui.components.CameraCaptureDialog
@@ -133,7 +135,7 @@ fun SnapNotesScreen(
     if (showCamera) {
         CameraCaptureDialog(
             imageStore = imageStore,
-            title = "Snap Lecture Page",
+            title = stringResource(R.string.snap_camera_title),
             onCaptured = { path ->
                 showCamera = false
                 controller.addImagePaths(listOf(path))
@@ -147,12 +149,12 @@ fun SnapNotesScreen(
 private fun SnapNotesHeader(onBack: () -> Unit, pageCount: Int) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
         }
         Column {
-            Text("Snap Notes & Batch Builder", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.snap_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                "$pageCount / ${SnapNotesViewModel.MAX_BATCH_PAGES} lecture pages queued",
+                stringResource(R.string.snap_subtitle, pageCount, SnapNotesViewModel.MAX_BATCH_PAGES),
                 style = MaterialTheme.typography.labelMedium,
             )
         }
@@ -162,18 +164,17 @@ private fun SnapNotesHeader(onBack: () -> Unit, pageCount: Int) {
 @Composable
 private fun ProBannerCard(onOpenProSettings: () -> Unit) {
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("Pro On-Device Synthesis")
+        SectionLabel(stringResource(R.string.snap_pro_section))
         Spacer(Modifier.height(6.dp))
         Text(
-            "Convert 1–20 whiteboard or notebook pages into concise Q&A and Cloze cards with automatic " +
-                "duplicate detection.",
+            stringResource(R.string.snap_pro_body),
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(10.dp))
         Button(onClick = onOpenProSettings, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("View Pro Plans")
+            Text(stringResource(R.string.btn_view_pro_plans))
         }
     }
 }
@@ -190,28 +191,28 @@ private fun BatchInputCard(
     onCancel: () -> Unit,
 ) {
     IndexCard(modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("Pages & Notes Input")
+        SectionLabel(stringResource(R.string.snap_input_section))
         Spacer(Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 FilledTonalButton(onClick = onCamera, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Snap Page")
+                    Text(stringResource(R.string.snap_btn_snap_page))
                 }
             }
             item {
                 FilledTonalButton(onClick = onPickPages, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Pick 1–20")
+                    Text(stringResource(R.string.snap_btn_pick_pages))
                 }
             }
             item {
                 OutlinedButton(onClick = onAddDemo, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Demo Note")
+                    Text(stringResource(R.string.snap_btn_demo_note))
                 }
             }
         }
@@ -221,7 +222,7 @@ private fun BatchInputCard(
         OutlinedTextField(
             value = state.pastedNotes,
             onValueChange = onPastedChange,
-            label = { Text("Optional pasted notes or definitions") },
+            label = { Text(stringResource(R.string.snap_field_notes)) },
             minLines = 3,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -240,7 +241,11 @@ private fun BatchPagesStrip(pages: List<NotePageItem>, onRemovePage: (Int) -> Un
                 onClick = { onRemovePage(p.id) },
                 label = { Text(p.label) },
                 trailingIcon = {
-                    Icon(Icons.Outlined.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = stringResource(R.string.action_remove),
+                        modifier = Modifier.size(16.dp),
+                    )
                 },
             )
         }
@@ -262,10 +267,12 @@ private fun BatchRunFooter(state: SnapNotesUiState, onProcess: () -> Unit, onCan
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Scanning page ${state.processedPages} / ${state.totalPages}…",
+                stringResource(R.string.snap_scanning_progress, state.processedPages, state.totalPages),
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
+            TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
         }
     } else {
         Button(
@@ -275,7 +282,7 @@ private fun BatchRunFooter(state: SnapNotesUiState, onProcess: () -> Unit, onCan
         ) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Generate Atomic Cards")
+            Text(stringResource(R.string.snap_btn_generate))
         }
     }
 }
@@ -285,7 +292,9 @@ private fun BatchRunFooter(state: SnapNotesUiState, onProcess: () -> Unit, onCan
 private fun DraftSaveBar(state: SnapNotesUiState, onSelectDeck: (Long) -> Unit, onSave: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val selectedCount = state.drafts.count { it.selected }
-    val deckName = state.decks.firstOrNull { it.id == state.targetDeckId }?.name ?: "Lecture Notes"
+    val deckName =
+        state.decks.firstOrNull { it.id == state.targetDeckId }?.name
+            ?: stringResource(R.string.snap_default_deck)
 
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
@@ -294,7 +303,11 @@ private fun DraftSaveBar(state: SnapNotesUiState, onSelectDeck: (Long) -> Unit, 
     ) {
         Box {
             OutlinedButton(onClick = { menu = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Deck: $deckName", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.studio_deck_button, deckName),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 state.decks.forEach { d ->
@@ -308,7 +321,11 @@ private fun DraftSaveBar(state: SnapNotesUiState, onSelectDeck: (Long) -> Unit, 
         Button(onClick = onSave, enabled = selectedCount > 0, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Add $selectedCount Card(s)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.snap_btn_add_cards, selectedCount),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -328,12 +345,12 @@ private fun DraftPreviewCard(item: DraftSelection, onToggle: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            SectionLabel("${item.draft.type.name} ATOMIC CARD")
+            SectionLabel(stringResource(R.string.snap_card_section, item.draft.type.name))
             Checkbox(checked = item.selected, onCheckedChange = null)
         }
         if (item.draft.isDuplicate) {
             Text(
-                "Possible duplicate of: ${item.draft.duplicateOf}",
+                stringResource(R.string.snap_duplicate_warning, item.draft.duplicateOf.orEmpty()),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.again,
             )

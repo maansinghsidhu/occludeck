@@ -60,11 +60,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.Card
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.model.Rating
@@ -214,7 +216,9 @@ private fun StudyTopControls(
     onToggleVoice: () -> Unit,
 ) {
     var deckMenuOpen by remember { mutableStateOf(false) }
-    val selectedName = state.decks.firstOrNull { it.id == state.selectedDeckId }?.name ?: "All Decks"
+    val selectedName =
+        state.decks.firstOrNull { it.id == state.selectedDeckId }?.name
+            ?: stringResource(R.string.study_all_decks)
 
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -227,22 +231,25 @@ private fun StudyTopControls(
                 onClick = { deckMenuOpen = true },
                 label = {
                     Text(
-                        "$selectedName · ${state.remaining} left",
+                        stringResource(R.string.study_deck_remaining, selectedName, state.remaining),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
             )
             DropdownMenu(expanded = deckMenuOpen, onDismissRequest = { deckMenuOpen = false }) {
-                DropdownMenuItem(text = { Text("All Decks") }, onClick = {
+                DropdownMenuItem(text = { Text(stringResource(R.string.study_all_decks)) }, onClick = {
                     deckMenuOpen = false
                     onSelectDeck(null)
                 })
                 state.decks.forEach { d ->
-                    DropdownMenuItem(text = { Text("${d.name} (${d.dueCount + d.newCount})") }, onClick = {
-                        deckMenuOpen = false
-                        onSelectDeck(d.id)
-                    })
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.study_deck_menu_item, d.name, d.dueCount + d.newCount)) },
+                        onClick = {
+                            deckMenuOpen = false
+                            onSelectDeck(d.id)
+                        },
+                    )
                 }
             }
         }
@@ -258,7 +265,12 @@ private fun StudyTopControls(
                         modifier = Modifier.size(16.dp),
                     )
                 },
-                label = { Text(if (card.hideAll) "Hide All" else "Hide One", maxLines = 1) },
+                label = {
+                    Text(
+                        stringResource(if (card.hideAll) R.string.occlusion_hide_all else R.string.occlusion_hide_one),
+                        maxLines = 1,
+                    )
+                },
             )
         }
         FilterChip(
@@ -267,7 +279,12 @@ private fun StudyTopControls(
             leadingIcon = {
                 Icon(Icons.Outlined.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
             },
-            label = { Text(if (state.tier == AppTier.PRO) "Voice" else "Voice Pro", maxLines = 1) },
+            label = {
+                Text(
+                    stringResource(if (state.tier == AppTier.PRO) R.string.study_voice else R.string.study_voice_pro),
+                    maxLines = 1,
+                )
+            },
         )
     }
 }
@@ -280,12 +297,17 @@ private fun StudyCardHost(
     haptics: Haptics,
     onFlip: () -> Unit,
 ) {
+    val stateLabel = stringResource(card.state.labelRes)
     val label =
         when (card.type) {
-            CardType.BASIC -> "Index Card · ${card.state.displayLabel}"
-            CardType.CLOZE -> "Cloze Deletion c${card.clozeIndex} · ${card.state.displayLabel}"
+            CardType.BASIC -> stringResource(R.string.study_label_basic, stateLabel)
+            CardType.CLOZE -> stringResource(R.string.study_label_cloze, card.clozeIndex, stateLabel)
             CardType.OCCLUSION ->
-                "Image Occlusion #${card.activeMask} (${if (card.hideAll) "Hide All" else "Hide One"})"
+                stringResource(
+                    R.string.study_label_occlusion,
+                    card.activeMask,
+                    stringResource(if (card.hideAll) R.string.occlusion_hide_all else R.string.occlusion_hide_one),
+                )
         }
     FlipCard(
         flipped = flipped,
@@ -293,7 +315,7 @@ private fun StudyCardHost(
         modifier = Modifier.fillMaxWidth(),
         front = {
             IndexCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onFlip)) {
-                SectionLabel("Prompt · $label")
+                SectionLabel(stringResource(R.string.study_prompt_section, label))
                 Spacer(Modifier.height(10.dp))
                 if (card.type == CardType.OCCLUSION && bitmap != null) {
                     StudyOcclusionDiagram(bitmap, card.masks, card.activeMask, card.hideAll, false, onFlip)
@@ -301,7 +323,7 @@ private fun StudyCardHost(
                 } else if (bitmap != null) {
                     Image(
                         bitmap = bitmap.asImageBitmap(),
-                        contentDescription = "Card diagram",
+                        contentDescription = stringResource(R.string.study_cd_diagram),
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxWidth().height(180.dp).clip(MaterialTheme.shapes.small),
                     )
@@ -310,7 +332,7 @@ private fun StudyCardHost(
                 RichText(CardFaces.question(card), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Tap card or Show Answer to flip",
+                    stringResource(R.string.study_tap_to_flip),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -318,7 +340,7 @@ private fun StudyCardHost(
         },
         back = {
             IndexCard(modifier = Modifier.fillMaxWidth()) {
-                SectionLabel("Recall Answer · $label")
+                SectionLabel(stringResource(R.string.study_answer_section, label))
                 Spacer(Modifier.height(10.dp))
                 if (card.type == CardType.OCCLUSION && bitmap != null) {
                     StudyOcclusionDiagram(bitmap, card.masks, card.activeMask, card.hideAll, true, {})
@@ -352,10 +374,13 @@ private fun VoiceRecallBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionLabel("Voice-Recall Grading (Pro)")
+            SectionLabel(stringResource(R.string.study_voice_section))
             Row {
                 IconButton(onClick = onSpeak, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = "Read question aloud")
+                    Icon(
+                        Icons.AutoMirrored.Outlined.VolumeUp,
+                        contentDescription = stringResource(R.string.study_cd_read_question),
+                    )
                 }
                 IconButton(
                     onClick = {
@@ -366,14 +391,14 @@ private fun VoiceRecallBar(
                     },
                     modifier = Modifier.size(48.dp),
                 ) {
-                    Icon(Icons.Outlined.Mic, contentDescription = "Speak answer")
+                    Icon(Icons.Outlined.Mic, contentDescription = stringResource(R.string.study_cd_speak_answer))
                 }
             }
         }
         voice.notice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (voice.transcript.isNotBlank()) {
             Text(
-                "Heard: \"${voice.transcript}\"",
+                stringResource(R.string.study_voice_heard, voice.transcript),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -384,7 +409,7 @@ private fun VoiceRecallBar(
                 OutlinedTextField(
                     value = manualPhrase,
                     onValueChange = { manualPhrase = it },
-                    label = { Text("Type spoken answer") },
+                    label = { Text(stringResource(R.string.study_voice_field_label)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
@@ -395,7 +420,7 @@ private fun VoiceRecallBar(
                     },
                     enabled = manualPhrase.isNotBlank(),
                     modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("Grade") }
+                ) { Text(stringResource(R.string.study_voice_btn_grade)) }
             }
         }
     }
@@ -418,7 +443,7 @@ private fun StudyRatingBar(
         Box(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             if (!flipped) {
                 Button(onClick = onFlip, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Text("Show Answer")
+                    Text(stringResource(R.string.study_btn_show_answer))
                 }
             } else {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -445,7 +470,7 @@ private fun StudyRatingBar(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    rating.label,
+                                    stringResource(rating.labelRes),
                                     style = MaterialTheme.typography.labelLarge,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -482,13 +507,13 @@ private fun StudyCompletePane(
         IndexCard(modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(44.dp))
             Spacer(Modifier.height(10.dp))
-            Text("Desk cleared!", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.study_complete_title), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(6.dp))
             Text(
                 if (state.reviewedInSession > 0) {
-                    "You graded ${state.reviewedInSession} card(s) this session. FSRS-5 has scheduled every interval."
+                    stringResource(R.string.study_complete_body_reviewed, state.reviewedInSession)
                 } else {
-                    "No due or new cards are waiting in this scope right now."
+                    stringResource(R.string.study_complete_body_empty)
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -497,9 +522,11 @@ private fun StudyCompletePane(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(onClick = onGoToDesk, modifier = Modifier.heightIn(min = 48.dp)) { Text("Back to Desk") }
+                Button(onClick = onGoToDesk, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.study_btn_back_to_desk))
+                }
                 OutlinedButton(onClick = onGoToStats, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Retention Stats")
+                    Text(stringResource(R.string.study_btn_retention_stats))
                 }
             }
         }
@@ -511,19 +538,24 @@ private fun ProVoiceUpgradeDialog(onDismiss: () -> Unit, onOpenSettings: () -> U
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
-        title = { Text("Hands-Free Voice Recall (Pro)", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(stringResource(R.string.study_pro_voice_title), style = MaterialTheme.typography.headlineSmall)
+        },
         text = {
             Text(
-                "Voice Recall reads card prompts aloud, listens offline, and scores spoken answers into " +
-                    "Again / Hard / Good / Easy suggestions.",
+                stringResource(R.string.study_pro_voice_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
-            Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text("View Pro Plans") }
+            Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.btn_view_pro_plans))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Not now") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_not_now))
+            }
         },
     )
 }

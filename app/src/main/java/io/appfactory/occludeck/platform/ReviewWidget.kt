@@ -11,6 +11,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
@@ -42,6 +43,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import io.appfactory.occludeck.MainActivity
 import io.appfactory.occludeck.OccluDeckApplication
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.Card
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.model.Rating
@@ -124,34 +126,15 @@ class ReviewWidget : GlanceAppWidget() {
 
 @androidx.compose.runtime.Composable
 private fun WidgetBody(card: Card?, remaining: Int, flipped: Boolean, intervals: Map<Rating, String>, image: Bitmap?) {
+    val context = AppLocaleManager.wrapContext(LocalContext.current)
     Column(
         modifier = GlanceModifier.fillMaxSize().background(CardColor).cornerRadius(20.dp).padding(12.dp),
         horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
     ) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth().clickable(actionStartActivity<MainActivity>()),
-            verticalAlignment = Alignment.Vertical.CenterVertically,
-        ) {
-            Text("OccluDeck", style = TextStyle(color = InkColor, fontWeight = FontWeight.Bold, fontSize = 12.sp))
-            Spacer(GlanceModifier.defaultWeight())
-            Text(
-                "$remaining due",
-                style = TextStyle(color = CrimsonColor, fontWeight = FontWeight.Medium, fontSize = 12.sp),
-            )
-        }
+        WidgetHeader(context = context, remaining = remaining)
         Spacer(GlanceModifier.height(6.dp))
         if (card == null) {
-            Column(
-                modifier = GlanceModifier.fillMaxWidth().defaultWeight().clickable(actionStartActivity<MainActivity>()),
-                verticalAlignment = Alignment.Vertical.CenterVertically,
-                horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
-            ) {
-                Text(
-                    "All caught up",
-                    style = TextStyle(color = TextColor, fontWeight = FontWeight.Bold, fontSize = 18.sp),
-                )
-                Text("No cards are due. Nice work.", style = TextStyle(color = InkColor, fontSize = 12.sp))
-            }
+            WidgetEmptyState(context = context, modifier = GlanceModifier.fillMaxWidth().defaultWeight())
         } else {
             Column(
                 modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
@@ -161,7 +144,7 @@ private fun WidgetBody(card: Card?, remaining: Int, flipped: Boolean, intervals:
                 if (image != null) {
                     Image(
                         provider = ImageProvider(image),
-                        contentDescription = "Diagram card",
+                        contentDescription = context.getString(R.string.widget_cd_diagram_card),
                         modifier = GlanceModifier.fillMaxWidth().height(110.dp),
                     )
                 }
@@ -174,26 +157,67 @@ private fun WidgetBody(card: Card?, remaining: Int, flipped: Boolean, intervals:
                 )
             }
             Spacer(GlanceModifier.height(6.dp))
-            if (!flipped) {
+            WidgetActionRow(context = context, card = card, flipped = flipped, intervals = intervals)
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun WidgetHeader(context: Context, remaining: Int) {
+    Row(
+        modifier = GlanceModifier.fillMaxWidth().clickable(actionStartActivity<MainActivity>()),
+        verticalAlignment = Alignment.Vertical.CenterVertically,
+    ) {
+        Text(
+            context.getString(R.string.app_name),
+            style = TextStyle(color = InkColor, fontWeight = FontWeight.Bold, fontSize = 12.sp),
+        )
+        Spacer(GlanceModifier.defaultWeight())
+        Text(
+            context.getString(R.string.widget_due_format, remaining),
+            style = TextStyle(color = CrimsonColor, fontWeight = FontWeight.Medium, fontSize = 12.sp),
+        )
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun WidgetEmptyState(context: Context, modifier: GlanceModifier = GlanceModifier) {
+    Column(
+        modifier = modifier.clickable(actionStartActivity<MainActivity>()),
+        verticalAlignment = Alignment.Vertical.CenterVertically,
+        horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
+    ) {
+        Text(
+            context.getString(R.string.widget_all_caught_up),
+            style = TextStyle(color = TextColor, fontWeight = FontWeight.Bold, fontSize = 18.sp),
+        )
+        Text(
+            context.getString(R.string.widget_no_cards_due),
+            style = TextStyle(color = InkColor, fontSize = 12.sp),
+        )
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun WidgetActionRow(context: Context, card: Card, flipped: Boolean, intervals: Map<Rating, String>) {
+    if (!flipped) {
+        WidgetButton(
+            context.getString(R.string.widget_btn_show_answer),
+            InkColor,
+            GlanceModifier.fillMaxWidth(),
+            actionRunCallback<FlipAction>(actionParametersOf(CardIdParam to card.id)),
+        )
+    } else {
+        Row(modifier = GlanceModifier.fillMaxWidth()) {
+            Rating.entries.forEach { r ->
+                val params = actionParametersOf(CardIdParam to card.id, RatingParam to r.value)
                 WidgetButton(
-                    "Show answer",
-                    InkColor,
-                    GlanceModifier.fillMaxWidth(),
-                    actionRunCallback<FlipAction>(actionParametersOf(CardIdParam to card.id)),
+                    "${context.getString(r.labelRes)}\n${intervals[r].orEmpty()}",
+                    if (r == Rating.AGAIN) CrimsonColor else InkColor,
+                    GlanceModifier.defaultWeight(),
+                    actionRunCallback<GradeAction>(params),
                 )
-            } else {
-                Row(modifier = GlanceModifier.fillMaxWidth()) {
-                    Rating.entries.forEach { r ->
-                        val params = actionParametersOf(CardIdParam to card.id, RatingParam to r.value)
-                        WidgetButton(
-                            "${r.label}\n${intervals[r].orEmpty()}",
-                            if (r == Rating.AGAIN) CrimsonColor else InkColor,
-                            GlanceModifier.defaultWeight(),
-                            actionRunCallback<GradeAction>(params),
-                        )
-                        if (r != Rating.EASY) Spacer(GlanceModifier.width(4.dp))
-                    }
-                }
+                if (r != Rating.EASY) Spacer(GlanceModifier.width(4.dp))
             }
         }
     }

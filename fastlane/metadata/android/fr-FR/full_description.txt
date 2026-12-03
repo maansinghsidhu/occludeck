@@ -1,0 +1,21 @@
+Maîtrisez schémas, formules et notes de cours grâce à la répétition espacée FSRS-5 hors ligne et à l'occlusion d'image instantanée — sans pub, sans traqueur et sans inscription obligatoire.
+Photographiez un manuel, un tableau blanc ou une capture d'écran pour masquer les légendes, transformez vos notes en fiches atomiques de rappel actif et gardez le contrôle avec l'export Anki .apkg bidirectionnel et JSON.
+Conçu pour les étudiants en médecine, sciences et langues qui veulent une concentration nette comme sur papier, même en mode avion.
+
+FONCTIONS GRATUITES
+- Moteur FSRS-5 : Planificateur de répétition espacée scientifique avec courbes de rétention, aperçus d'intervalles et carte d'assiduité sur 84 jours.
+- Studio d'Occlusion d'Image : Capturez schémas et notes via CameraX ou importez toute image, puis tracez, déplacez ou redimensionnez les masques avec zoom fluide et modes Tout Masquer / Un Seul.
+- Markdown, LaTeX hors ligne et Anki .apkg : Mettez en forme avec LaTeX local et importez ou exportez des paquets .apkg standard ou sauvegardes JSON à tout moment.
+- Super-pouvoirs Android natifs : Retournez et notez les cartes dues depuis le widget Glance sur l'écran d'accueil, partagez une capture vers l'occlusion et lancez vite avec les Raccourcis.
+- Design tactile de fiches sur bureau : Mode clair Albâtre Chaud et sombre Encre Graphite (Système / Clair / Sombre) avec réglure, marge carmin, Material You optionnel et haptique.
+
+FONCTIONS PRO (100 % SUR L'APPAREIL)
+- Auto-Occlusion de Schémas en Un Geste : Détecte automatiquement les étiquettes et zones de texte sur schémas anatomiques, circuits et cartes pour créer les masques instantanément.
+- Notes vers Fiches Atomiques (Snap Notes) : Extrait le texte imprimé ou manuscrit des cahiers et tableaux en fiches Q&R et textes à trous ciblés — jamais de pavés indigestes.
+- Générateur par Lot Multi-Pages : Traitez 1 à 20 pages photographiées en arrière-plan avec détection automatique des doublons.
+- Évaluation Vocale Hors Ligne : Récitez vos réponses à voix haute en mains libres via reconnaissance vocale locale et score sémantique.
+
+ENGAGEMENT CONFIDENTIALITÉ & OPEN SOURCE
+- Zéro publicité, zéro traqueur, zéro télémétrie et aucun mur de connexion — ouverture directe sur votre Bureau d'étude.
+- Les versions FOSS open source (F-Droid / IzzyOnDroid / GitHub Releases) ne demandent aucune permission Internet et utilisent Tesseract OCR (Apache-2.0) ; vos données restent 100 % locales.
+- Les versions Google Play stockent tout localement par défaut avec ML Kit embarqué ; synchronisation Google ou E-mail facultative et suppression totale du compte dans Paramètres.

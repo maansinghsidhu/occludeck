@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CleaningServices
@@ -34,6 +38,7 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
@@ -42,6 +47,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -58,11 +64,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.data.prefs.ThemeMode
+import io.appfactory.occludeck.platform.AppLocaleManager
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.ui.components.IndexCard
 import io.appfactory.occludeck.ui.components.SectionLabel
@@ -83,6 +94,7 @@ fun SettingsScreen(
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var deleteStep by rememberSaveable { mutableStateOf(0) }
     var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var legalDoc by rememberSaveable { mutableStateOf<LegalDocKind?>(null) }
     var developerExpanded by rememberSaveable { mutableStateOf(false) }
 
@@ -113,9 +125,9 @@ fun SettingsScreen(
     ) {
         item {
             Column {
-                Text("Desk Settings & Tier", style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    "${state.distributionChannel} · ${state.appVersionLabel}",
+                    stringResource(R.string.settings_subtitle, state.distributionChannel, state.appVersionLabel),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
@@ -141,6 +153,7 @@ fun SettingsScreen(
                 onDefaultHideAll = { controller.updatePreference(PreferenceChange.DefaultHideAll(it)) },
             )
         }
+        item { LanguageSectionCard(onOpenLanguagePicker = { showLanguageDialog = true }) }
         item {
             DataAndPrivacyCard(
                 busy = state.busy,
@@ -176,6 +189,7 @@ fun SettingsScreen(
         showLogoutDialog = showLogoutDialog,
         deleteStep = deleteStep,
         showClearCacheDialog = showClearCacheDialog,
+        showLanguageDialog = showLanguageDialog,
         reauthPrompt = state.reauthPrompt,
         legalDoc = legalDoc,
         busy = state.busy,
@@ -190,8 +204,57 @@ fun SettingsScreen(
             showClearCacheDialog = false
             controller.clearCache(context)
         },
+        onDismissLanguage = { showLanguageDialog = false },
         onDismissLegal = { legalDoc = null },
     )
+}
+
+@Composable
+private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
+    val context = LocalContext.current
+    val currentLanguage =
+        AppLocaleManager.displayNameForTag(
+            AppLocaleManager.getSelectedLocaleTag(context),
+            stringResource(R.string.language_system_default),
+        )
+    Surface(
+        onClick = onOpenLanguagePicker,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(Icons.Outlined.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_language_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        text = currentLanguage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_language_change),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
 }
 
 @Composable
@@ -203,7 +266,7 @@ private fun PlanOverviewCard(tier: AppTier, onOpenSubscription: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionLabel("Subscription & Plan")
+            SectionLabel(stringResource(R.string.settings_sub_title))
             Surface(
                 shape = MaterialTheme.shapes.extraSmall,
                 color =
@@ -214,7 +277,7 @@ private fun PlanOverviewCard(tier: AppTier, onOpenSubscription: () -> Unit) {
                 },
             ) {
                 Text(
-                    if (isPro) "PRO ACTIVE" else "FREE PLAN",
+                    stringResource(if (isPro) R.string.plans_badge_pro else R.string.plans_badge_free),
                     style = MaterialTheme.typography.labelSmall,
                     color =
                     if (isPro) {
@@ -228,19 +291,18 @@ private fun PlanOverviewCard(tier: AppTier, onOpenSubscription: () -> Unit) {
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            if (isPro) {
-                "Auto-Occlusion, Snap Notes, Batch 1–20 Page Builder, and Voice Recall are unlocked on this device."
-            } else {
-                "Free includes FSRS-5, manual Occlusion Studio, Markdown + LaTeX, Glance widget, and .apkg sync. " +
-                    "Explore Pro for on-device OCR automation and Voice Recall."
-            },
+            stringResource(if (isPro) R.string.settings_sub_pro_desc else R.string.settings_sub_free_desc),
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(10.dp))
         Button(onClick = onOpenSubscription, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Manage Plan & Pro Features", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.settings_btn_manage_pro),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -254,9 +316,9 @@ private fun PreferencesCard(
     onDefaultHideAll: (Boolean) -> Unit,
 ) {
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("App Preferences")
+        SectionLabel(stringResource(R.string.settings_prefs_title))
         Spacer(Modifier.height(8.dp))
-        Text("Desk Theme", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.settings_theme_label), style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(6.dp))
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             ThemeMode.entries.forEachIndexed { idx, mode ->
@@ -264,25 +326,25 @@ private fun PreferencesCard(
                     selected = state.userSettings.themeMode == mode,
                     onClick = { onThemeMode(mode) },
                     shape = SegmentedButtonDefaults.itemShape(index = idx, count = ThemeMode.entries.size),
-                ) { Text(mode.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                ) { Text(stringResource(mode.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
         Spacer(Modifier.height(8.dp))
         SettingToggleRow(
-            title = "Material You dynamic accent",
-            subtitle = "Off by default to keep archival ink & crimson card identity",
+            title = stringResource(R.string.settings_dynamic_color_title),
+            subtitle = stringResource(R.string.settings_dynamic_color_subtitle),
             checked = state.userSettings.dynamicColor,
             onCheckedChange = onDynamicColor,
         )
         SettingToggleRow(
-            title = "Tactile flip & grading haptics",
-            subtitle = "Paper tick at card flip midpoint and rating confirms",
+            title = stringResource(R.string.settings_haptics_title),
+            subtitle = stringResource(R.string.settings_haptics_subtitle),
             checked = state.userSettings.haptics,
             onCheckedChange = onHaptics,
         )
         SettingToggleRow(
-            title = "Default to Hide-All occlusion",
-            subtitle = "Mask sibling labels in addition to the active target",
+            title = stringResource(R.string.settings_hide_all_title),
+            subtitle = stringResource(R.string.settings_hide_all_subtitle),
             checked = state.userSettings.defaultHideAll,
             onCheckedChange = onDefaultHideAll,
         )
@@ -327,10 +389,10 @@ private fun DataAndPrivacyCard(
     onOpenTerms: () -> Unit,
 ) {
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("Data & Privacy")
+        SectionLabel(stringResource(R.string.settings_data_privacy_title))
         Spacer(Modifier.height(6.dp))
         Text(
-            "Export your full library (including occlusion masks and images) as standard Anki .apkg or JSON anytime.",
+            stringResource(R.string.settings_data_privacy_body),
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(10.dp))
@@ -338,28 +400,32 @@ private fun DataAndPrivacyCard(
             Button(onClick = onExportApkg, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Export .apkg")
+                Text(stringResource(R.string.settings_btn_export_apkg))
             }
             OutlinedButton(onClick = onImportApkg, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Import .apkg")
+                Text(stringResource(R.string.settings_btn_import_apkg))
             }
             OutlinedButton(onClick = onExportJson, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Export JSON")
+                Text(stringResource(R.string.settings_btn_export_json))
             }
             OutlinedButton(onClick = onClearCache, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.CleaningServices, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Clear Cache")
+                Text(stringResource(R.string.settings_btn_clear_cache))
             }
         }
         Spacer(Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onOpenPrivacy, modifier = Modifier.heightIn(min = 48.dp)) { Text("Privacy Policy") }
-            TextButton(onClick = onOpenTerms, modifier = Modifier.heightIn(min = 48.dp)) { Text("Terms of Service") }
+            TextButton(onClick = onOpenPrivacy, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.settings_btn_privacy_policy))
+            }
+            TextButton(onClick = onOpenTerms, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.settings_btn_terms))
+            }
         }
     }
 }
@@ -374,11 +440,14 @@ private fun AboutAndGrowthCard(
     onOpenLicenses: () -> Unit,
 ) {
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("About & Growth")
+        SectionLabel(stringResource(R.string.settings_about_title))
         Spacer(Modifier.height(6.dp))
-        Text("Vision OCR: ${state.visionEngineName}", style = MaterialTheme.typography.bodySmall)
         Text(
-            "Zero ads, zero telemetry, zero mandatory account. FSRS-5 scheduling runs offline.",
+            stringResource(R.string.settings_vision_ocr, state.visionEngineName),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            stringResource(R.string.settings_about_desc),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -387,24 +456,24 @@ private fun AboutAndGrowthCard(
             OutlinedButton(onClick = onRate, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.StarOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Rate App")
+                Text(stringResource(R.string.settings_btn_rate))
             }
             OutlinedButton(onClick = onShare, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Share")
+                Text(stringResource(R.string.action_share))
             }
             OutlinedButton(onClick = onFeedback, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.Feedback, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Feedback")
+                Text(stringResource(R.string.settings_btn_feedback))
             }
         }
         Spacer(Modifier.height(4.dp))
         TextButton(onClick = onOpenLicenses, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.Code, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Open-Source Licenses · ${state.appVersionLabel}")
+            Text(stringResource(R.string.settings_btn_licenses, state.appVersionLabel))
         }
     }
 }
@@ -426,21 +495,29 @@ private fun DeveloperPreviewSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionLabel("Developer & Preview")
+            SectionLabel(stringResource(R.string.settings_dev_title))
             Icon(
                 if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                contentDescription = if (expanded) "Collapse developer preview" else "Expand developer preview",
+                contentDescription =
+                stringResource(
+                    if (expanded) R.string.settings_dev_cd_collapse else R.string.settings_dev_cd_expand,
+                ),
             )
         }
         AnimatedVisibility(visible = expanded) {
             Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Preview Mode lets you test both Free and Pro features locally before store billing connects.",
+                    stringResource(R.string.settings_dev_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    listOf(AppTier.FREE to "Free", AppTier.PRO to "Pro Preview").forEachIndexed { idx, pair ->
+                    val tierOptions =
+                        listOf(
+                            AppTier.FREE to stringResource(R.string.settings_dev_free),
+                            AppTier.PRO to stringResource(R.string.settings_dev_pro_preview),
+                        )
+                    tierOptions.forEachIndexed { idx, pair ->
                         SegmentedButton(
                             selected = tier == pair.first,
                             onClick = { onSelectTier(pair.first) },
@@ -459,6 +536,7 @@ private fun SettingsOverlays(
     showLogoutDialog: Boolean,
     deleteStep: Int,
     showClearCacheDialog: Boolean,
+    showLanguageDialog: Boolean,
     reauthPrompt: ReauthPromptState?,
     legalDoc: LegalDocKind?,
     busy: Boolean,
@@ -470,6 +548,7 @@ private fun SettingsOverlays(
     onContinueDelete: () -> Unit,
     onDismissClearCache: () -> Unit,
     onConfirmClearCache: () -> Unit,
+    onDismissLanguage: () -> Unit,
     onDismissLegal: () -> Unit,
 ) {
     if (showLogoutDialog) {
@@ -505,24 +584,83 @@ private fun SettingsOverlays(
     if (showClearCacheDialog) {
         AlertDialog(
             onDismissRequest = onDismissClearCache,
-            title = { Text("Clear temporary cache?", style = MaterialTheme.typography.headlineSmall) },
+            title = {
+                Text(
+                    stringResource(R.string.settings_clear_cache_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            },
             text = {
                 Text(
-                    "Temporary export files will be removed. Your decks, diagram images, and FSRS logs are safe.",
+                    stringResource(R.string.settings_clear_cache_body),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
             confirmButton = {
-                Button(onClick = onConfirmClearCache, modifier = Modifier.heightIn(min = 48.dp)) { Text("Clear Cache") }
+                Button(onClick = onConfirmClearCache, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.settings_btn_clear_cache))
+                }
             },
             dismissButton = {
-                TextButton(onClick = onDismissClearCache, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
+                TextButton(onClick = onDismissClearCache, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             },
         )
+    }
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = onDismissLanguage)
     }
     legalDoc?.let { doc ->
         LegalDocumentDialog(kind = doc, supportsCloudAuth = supportsCloudAuth, onDismiss = onDismissLegal)
     }
+}
+
+@Composable
+private fun LanguagePickerDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val currentTag = AppLocaleManager.getSelectedLocaleTag(context)
+    val options =
+        listOf(AppLocaleManager.SYSTEM_DEFAULT_TAG to stringResource(R.string.language_system_default)) +
+            AppLocaleManager.supportedLocales.map { it.languageTag to it.nativeName }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_language_dialog_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                for ((tag, label) in options) {
+                    val selected = currentTag.equals(tag, ignoreCase = true)
+                    Row(
+                        modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onDismiss()
+                                    context.findActivity()?.let { activity ->
+                                        AppLocaleManager.setApplicationLocale(activity, tag)
+                                    }
+                                },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
 }
 
 private fun launchRateApp(context: Context, isPlay: Boolean, onShowMessage: (String) -> Unit) {
@@ -541,25 +679,25 @@ private fun launchRateApp(context: Context, isPlay: Boolean, onShowMessage: (Str
                     Uri.parse("https://play.google.com/store/apps/details?id=io.appfactory.occludeck"),
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching { context.startActivity(web) }.onFailure {
-                onShowMessage("Store or browser app unavailable on this device.")
+                onShowMessage(context.getString(R.string.settings_error_store_browser))
             }
         } else {
-            onShowMessage("Browser app unavailable on this device.")
+            onShowMessage(context.getString(R.string.settings_error_browser))
         }
     }
 }
 
 private fun launchShareApp(context: Context) {
-    val shareText =
-        "Study smarter offline with OccluDeck — FSRS-5 flashcards, diagram image occlusion & snap notes: " +
-            "https://github.com/maansinghsidhu/occludeck"
+    val shareText = context.getString(R.string.share_app_text)
     val sendIntent =
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "OccluDeck Flashcard Studio")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.share_app_subject))
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
-    val chooser = Intent.createChooser(sendIntent, "Share OccluDeck").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val chooser =
+        Intent.createChooser(sendIntent, context.getString(R.string.share_app_chooser))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { context.startActivity(chooser) }
 }
 
@@ -567,7 +705,7 @@ private fun launchFeedback(context: Context, versionLabel: String, onShowMessage
     val emailIntent =
         Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("mailto:maanindersinghsidhu@gmail.com")
-            putExtra(Intent.EXTRA_SUBJECT, "OccluDeck Feedback ($versionLabel)")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.feedback_email_subject, versionLabel))
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     runCatching { context.startActivity(emailIntent) }.onFailure {
@@ -577,7 +715,7 @@ private fun launchFeedback(context: Context, versionLabel: String, onShowMessage
                 Uri.parse("https://github.com/maansinghsidhu/occludeck/issues"),
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(issues) }.onFailure {
-            onShowMessage("No email or browser app found to send feedback.")
+            onShowMessage(context.getString(R.string.settings_error_feedback_app))
         }
     }
 }

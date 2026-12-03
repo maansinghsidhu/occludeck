@@ -27,8 +27,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.text.ClozeEngine
 
@@ -54,7 +56,7 @@ fun CardComposerDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                if (isEditing) "Edit Index Card" else "New Index Card",
+                stringResource(if (isEditing) R.string.composer_title_edit else R.string.composer_title_new),
                 style = MaterialTheme.typography.headlineSmall,
             )
         },
@@ -75,10 +77,12 @@ fun CardComposerDialog(
                 onClick = { onSave(type, front, back) },
                 enabled = front.isNotBlank() && clozeValid,
                 modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text(if (isEditing) "Update" else "Save Card") }
+            ) { Text(stringResource(if (isEditing) R.string.action_update else R.string.composer_btn_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }
@@ -101,7 +105,12 @@ private fun CardComposerBody(
     ) {
         if (!isEditing) {
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                listOf(CardType.BASIC to "Basic Q&A", CardType.CLOZE to "Cloze").forEachIndexed { idx, pair ->
+                val typeOptions =
+                    listOf(
+                        CardType.BASIC to stringResource(R.string.composer_type_basic),
+                        CardType.CLOZE to stringResource(R.string.card_type_cloze),
+                    )
+                typeOptions.forEachIndexed { idx, pair ->
                     SegmentedButton(
                         selected = type == pair.first,
                         onClick = { onTypeChange(pair.first) },
@@ -114,13 +123,13 @@ private fun CardComposerBody(
             value = front,
             onValueChange = onFrontChange,
             label = {
-                val hint =
+                val hintRes =
                     if (type == CardType.CLOZE) {
-                        "Cloze text ({{c1::term}})"
+                        R.string.composer_hint_cloze
                     } else {
-                        "Front prompt (Markdown & \$LaTeX\$)"
+                        R.string.composer_hint_front
                     }
-                Text(hint)
+                Text(stringResource(hintRes))
             },
             minLines = 3,
             modifier = Modifier.fillMaxWidth(),
@@ -136,32 +145,43 @@ private fun CardComposerBody(
         OutlinedTextField(
             value = back,
             onValueChange = onBackChange,
-            label = { Text(if (type == CardType.CLOZE) "Extra note (optional)" else "Back answer") },
+            label = {
+                Text(
+                    stringResource(
+                        if (type == CardType.CLOZE) R.string.composer_label_extra else R.string.composer_label_back,
+                    ),
+                )
+            },
             minLines = 2,
             modifier = Modifier.fillMaxWidth(),
         )
         if (!clozeValid) {
             Text(
-                "Add at least one {{c1::answer}} deletion for a Cloze card.",
+                stringResource(R.string.composer_cloze_error),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
             )
         }
         if (front.isNotBlank()) {
-            SectionLabel("Live Card Preview")
-            IndexCard(modifier = Modifier.fillMaxWidth()) {
-                val preview =
-                    if (type == CardType.CLOZE && ClozeEngine.hasCloze(front)) {
-                        ClozeEngine.render(front, ClozeEngine.indices(front).first(), revealed = false)
-                    } else {
-                        front
-                    }
-                RichText(preview, style = MaterialTheme.typography.bodyMedium)
-                if (back.isNotBlank()) {
-                    Spacer(Modifier.height(6.dp))
-                    RichText(back, style = MaterialTheme.typography.bodySmall)
-                }
+            CardPreviewSection(type = type, front = front, back = back)
+        }
+    }
+}
+
+@Composable
+private fun CardPreviewSection(type: CardType, front: String, back: String) {
+    SectionLabel(stringResource(R.string.composer_preview_section))
+    IndexCard(modifier = Modifier.fillMaxWidth()) {
+        val preview =
+            if (type == CardType.CLOZE && ClozeEngine.hasCloze(front)) {
+                ClozeEngine.render(front, ClozeEngine.indices(front).first(), revealed = false)
+            } else {
+                front
             }
+        RichText(preview, style = MaterialTheme.typography.bodyMedium)
+        if (back.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
+            RichText(back, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

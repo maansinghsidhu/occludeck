@@ -1,16 +1,43 @@
 package io.appfactory.occludeck.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.occludeck.R
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-enum class CardType { BASIC, CLOZE, OCCLUSION }
+enum class CardType {
+    BASIC,
+    CLOZE,
+    OCCLUSION,
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                BASIC -> R.string.card_type_basic
+                CLOZE -> R.string.card_type_cloze
+                OCCLUSION -> R.string.card_type_occlusion
+            }
+}
 
 enum class CardState(val displayLabel: String) {
     NEW("New"),
     LEARNING("Learning"),
     REVIEW("Review"),
     RELEARNING("Relearning"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                NEW -> R.string.card_state_new
+                LEARNING -> R.string.card_state_learning
+                REVIEW -> R.string.card_state_review
+                RELEARNING -> R.string.card_state_relearning
+            }
 }
 
 enum class Rating(val value: Int, val label: String) {
@@ -19,6 +46,16 @@ enum class Rating(val value: Int, val label: String) {
     GOOD(3, "Good"),
     EASY(4, "Easy"),
     ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                AGAIN -> R.string.rating_again
+                HARD -> R.string.rating_hard
+                GOOD -> R.string.rating_good
+                EASY -> R.string.rating_easy
+            }
 
     companion object {
         fun fromValue(value: Int): Rating = entries.firstOrNull { it.value == value } ?: GOOD

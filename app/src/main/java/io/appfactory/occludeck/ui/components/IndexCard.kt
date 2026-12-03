@@ -31,6 +31,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.appfactory.occludeck.domain.text.LineKind
@@ -65,7 +66,12 @@ fun IndexCard(modifier: Modifier = Modifier, ruled: Boolean = true, content: @Co
                         }
                         val headerEnd = Offset(size.width, 36.dp.toPx())
                         drawLine(ink.copy(alpha = 0.55f), Offset(0f, 36.dp.toPx()), headerEnd, 2.dp.toPx())
-                        val marginX = 30.dp.toPx()
+                        val marginX =
+                            if (layoutDirection == LayoutDirection.Rtl) {
+                                size.width - 30.dp.toPx()
+                            } else {
+                                30.dp.toPx()
+                            }
                         drawLine(deck.margin, Offset(marginX, 0f), Offset(marginX, size.height), 1.5.dp.toPx())
                     }
                 }

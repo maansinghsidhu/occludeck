@@ -1,5 +1,6 @@
 package io.appfactory.occludeck
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -15,11 +16,16 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.occludeck.data.prefs.ThemeMode
 import io.appfactory.occludeck.data.prefs.UserSettings
+import io.appfactory.occludeck.platform.AppLocaleManager
 import io.appfactory.occludeck.ui.AppRoot
 import io.appfactory.occludeck.ui.theme.AppFactoryTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

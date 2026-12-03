@@ -6,11 +6,31 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
+import androidx.annotation.StringRes
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.OcrWord
 
 data class DemoLabel(val text: String, val rightSide: Boolean, val y: Float, val anchorX: Float, val anchorY: Float)
 
-data class DemoDiagram(val id: String, val title: String, val blurb: String, val labels: List<DemoLabel>)
+data class DemoDiagram(val id: String, val title: String, val blurb: String, val labels: List<DemoLabel>) {
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (id) {
+                "anatomy" -> R.string.demo_anatomy_title
+                "circuit" -> R.string.demo_circuit_title
+                else -> R.string.demo_map_title
+            }
+
+    @get:StringRes
+    val blurbRes: Int
+        get() =
+            when (id) {
+                "anatomy" -> R.string.demo_anatomy_blurb
+                "circuit" -> R.string.demo_circuit_blurb
+                else -> R.string.demo_map_blurb
+            }
+}
 
 /**
  * Procedurally drawn demo diagrams so the editor, Pro auto-occlusion and the widget are fully

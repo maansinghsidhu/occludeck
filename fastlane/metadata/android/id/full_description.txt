@@ -1,0 +1,21 @@
+Kuasai diagram, rumus, dan catatan kuliah dengan pengulangan berjarak FSRS-5 offline serta oklusi gambar instan — tanpa iklan, tanpa pelacakan, dan tanpa wajib daftar.
+Foto diagram buku teks, papan tulis, atau tangkapan layar untuk menutupi label, ubah catatan menjadi kartu aktif atomik, dan pegang kendali penuh lewat ekspor Anki .apkg dua arah serta cadangan JSON.
+Dirancang bagi pelajar kedokteran, STEM, dan bahasa yang menginginkan fokus jernih seperti di atas kertas — bahkan dalam mode pesawat.
+
+FITUR GRATIS
+- Mesin Pengulangan Berjarak FSRS-5: Penjadwal FSRS berbasis riset lengkap dengan kurva retensi, pratinjau interval, dan peta panas belajar 84 hari.
+- Studio Oklusi Gambar: Tangkap diagram dengan CameraX atau impor gambar apa saja, lalu gambar, geser, dan ubah ukuran masker dengan cubit-zoom halus serta mode Sembunyikan Semua / Satu.
+- Markdown, LaTeX Offline & Anki .apkg: Format kartu kaya dengan matematika LaTeX lokal dan impor/ekspor dek .apkg standar atau cadangan JSON kapan saja.
+- Kemampuan Asli Android: Balik dan nilai kartu jatuh tempo langsung dari Widget Glance di layar utama, bagikan tangkapan layar ke studio, dan buka cepat via Pintasan Aplikasi.
+- Desain Meja Kartu Indeks Taktil: Mode terang Alabaster Hangat dan gelap Tinta Grafit (Sistem / Terang / Gelap) dengan garis buku, masker merah tua, Material You opsional, dan haptik.
+
+FITUR PRO (100% DI PERANGKAT)
+- Oklusi Otomatis Diagram Sekali Ketuk: Deteksi otomatis label teks pada diagram anatomi, sirkuit, dan peta untuk membuat masker interaktif dalam satu ketukan.
+- Snap-Notes ke Kartu Atomik: Ekstrak teks cetak atau tulisan tangan dari buku dan papan tulis menjadi kartu Tanya-Jawab dan Isian (Cloze) yang ringkas.
+- Pembuat Dek Massal Multi-Halaman: Proses 1 hingga 20 halaman foto sekaligus di latar belakang dengan deteksi duplikat otomatis.
+- Penilaian Suara Offline: Ucapkan jawaban saat belajar bebas genggam menggunakan pengenalan ucapan lokal dan skor kemiripan semantik.
+
+JANJI PRIVASI & SUMBER TERBUKA
+- Nol iklan, nol pelacak, nol analitik, dan tanpa dinding login wajib — langsung terbuka ke Meja Belajar Anda.
+- Build FOSS sumber terbuka (F-Droid / IzzyOnDroid / GitHub Releases) tidak meminta izin internet dan memakai Tesseract OCR (Apache-2.0); semua data tetap di perangkat.
+- Build Google Play memakai penyimpanan lokal offline secara default dengan ML Kit di perangkat; sinkronisasi Google/Email opsional serta hapus akun tersedia di Pengaturan.

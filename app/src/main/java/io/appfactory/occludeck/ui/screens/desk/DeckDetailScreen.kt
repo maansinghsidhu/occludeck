@@ -41,9 +41,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.Card
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.text.CardFaces
@@ -145,10 +147,10 @@ private fun filterCards(cards: List<Card>, query: String, filter: CardType?): Li
 @Composable
 private fun EmptyDeckDetailCard() {
     IndexCard(modifier = Modifier.fillMaxWidth()) {
-        Text("No matching cards", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.deck_detail_empty_title), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(4.dp))
         Text(
-            "Add a Basic/Cloze note or create an Image Occlusion deck from a diagram.",
+            stringResource(R.string.deck_detail_empty_body),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -203,7 +205,10 @@ private fun DeckDetailHeader(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back to desk")
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = stringResource(R.string.deck_detail_cd_back),
+                    )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -212,11 +217,14 @@ private fun DeckDetailHeader(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text("$cardCount card(s)", style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        stringResource(R.string.deck_detail_card_count, cardCount),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
             }
             IconButton(onClick = onExport, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.FileDownload, contentDescription = "Export .apkg")
+                Icon(Icons.Outlined.FileDownload, contentDescription = stringResource(R.string.deck_detail_cd_export))
             }
         }
         Button(
@@ -226,7 +234,7 @@ private fun DeckDetailHeader(
         ) {
             Icon(Icons.Outlined.PlayArrow, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Study This Deck")
+            Text(stringResource(R.string.deck_detail_btn_study))
         }
     }
 }
@@ -244,30 +252,34 @@ private fun DeckSearchAndFilters(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            label = { Text("Search cards or labels") },
+            label = { Text(stringResource(R.string.deck_detail_search_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                FilterChip(selected = filter == null, onClick = { onFilterChange(null) }, label = { Text("All") })
+                FilterChip(
+                    selected = filter == null,
+                    onClick = { onFilterChange(null) },
+                    label = { Text(stringResource(R.string.deck_detail_filter_all)) },
+                )
             }
             items(CardType.entries) { type ->
                 FilterChip(
                     selected = filter == type,
                     onClick = { onFilterChange(if (filter == type) null else type) },
-                    label = { Text(type.name.lowercase().replaceFirstChar { it.uppercase() }) },
+                    label = { Text(stringResource(type.labelRes)) },
                 )
             }
             item {
                 TextButton(onClick = onNewCard, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Card")
+                    Text(stringResource(R.string.deck_detail_btn_card))
                 }
             }
             item {
                 TextButton(onClick = onOcclude, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("+ Occlude")
+                    Text(stringResource(R.string.deck_detail_btn_occlude))
                 }
             }
         }
@@ -285,12 +297,20 @@ private fun CardBrowserItem(card: Card, onEdit: () -> Unit, onToggleHideAll: () 
             val tag =
                 when (card.type) {
                     CardType.OCCLUSION ->
-                        "Occlusion #${card.activeMask} · ${if (card.hideAll) "Hide All" else "Hide One"}"
-                    CardType.CLOZE -> "Cloze c${card.clozeIndex}"
-                    CardType.BASIC -> "Basic"
+                        stringResource(
+                            R.string.deck_detail_tag_occlusion,
+                            card.activeMask,
+                            stringResource(
+                                if (card.hideAll) R.string.occlusion_hide_all else R.string.occlusion_hide_one,
+                            ),
+                        )
+                    CardType.CLOZE -> stringResource(R.string.deck_detail_tag_cloze, card.clozeIndex)
+                    CardType.BASIC -> stringResource(R.string.card_type_basic)
                 }
+            val stateLabel = stringResource(card.state.labelRes)
+            val stabilityStr = "%.1f".format(Locale.US, card.stability)
             Text(
-                "$tag · ${card.state.displayLabel} · ${"%.1f".format(Locale.US, card.stability)}d",
+                stringResource(R.string.deck_detail_tag_meta, tag, stateLabel, stabilityStr),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -300,15 +320,24 @@ private fun CardBrowserItem(card: Card, onEdit: () -> Unit, onToggleHideAll: () 
             Row {
                 if (card.type == CardType.OCCLUSION) {
                     IconButton(onClick = onToggleHideAll, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Outlined.VisibilityOff, contentDescription = "Toggle Hide-All mode")
+                        Icon(
+                            Icons.Outlined.VisibilityOff,
+                            contentDescription = stringResource(R.string.deck_detail_cd_toggle_hide_all),
+                        )
                     }
                 } else {
                     IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Outlined.Edit, contentDescription = "Edit card")
+                        Icon(
+                            Icons.Outlined.Edit,
+                            contentDescription = stringResource(R.string.deck_detail_cd_edit_card),
+                        )
                     }
                 }
                 IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete card")
+                    Icon(
+                        Icons.Outlined.DeleteOutline,
+                        contentDescription = stringResource(R.string.deck_detail_cd_delete_card),
+                    )
                 }
             }
         }

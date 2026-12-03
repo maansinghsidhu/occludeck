@@ -1,0 +1,21 @@
+Domina diagramas, fórmulas y apuntes de clase con repetición espaciada FSRS-5 sin conexión y oclusión de imágenes al instante — cero anuncios, cero rastreo y sin registro obligatorio.
+Fotografía un diagrama de libro, una pizarra o una captura de pantalla para ocultar etiquetas, convierte tus apuntes en tarjetas atómicas de recuerdo activo y conserva el control total con exportación bidireccional a .apkg de Anki y copias JSON.
+Diseñada para estudiantes de medicina, STEM e idiomas que buscan una concentración nítida como en papel en cualquier lugar — incluso en modo avión.
+
+FUNCIONES GRATUITAS
+- Motor de Repetición Espaciada FSRS-5: Planificador FSRS con respaldo científico, curvas de retención, vista previa de intervalos y mapa de calor de 84 días.
+- Estudio de Oclusión de Imágenes: Captura diagramas y apuntes con CameraX o importa cualquier imagen, y dibuja, mueve o redimensiona máscaras con zoom fluido y modos Ocultar Todo / Ocultar Uno.
+- Markdown, LaTeX sin conexión y Anki .apkg: Da formato a tus tarjetas con matemáticas LaTeX locales e importa o exporta mazos .apkg estándar o respaldos JSON en cualquier momento.
+- Superpoderes nativos de Android: Voltea y califica tarjetas pendientes desde el widget Glance de la pantalla de inicio, comparte cualquier captura hacia la oclusión y abre rápido con accesos directos.
+- Diseño táctil de fichas de estudio: Modo claro Alabastro Cálido y modo oscuro Tinta Grafito (Sistema / Claro / Oscuro) con líneas pautadas, máscaras carmesí, acento Material You opcional y háptica.
+
+FUNCIONES PRO (100 % EN EL DISPOSITIVO)
+- Auto-Oclusión de Diagramas en Un Toque: Detecta automáticamente etiquetas de texto y recuadros en diagramas anatómicos, circuitos y mapas para generar máscaras al instante.
+- Apuntes a Tarjetas Atómicas (Snap Notes): Extrae texto impreso o manuscrito de cuadernos y pizarras en tarjetas Q&A y Cloze precisas — nunca bloques pesados de texto.
+- Creador por Lotes Multi-Página: Procesa de 1 a 20 páginas fotografiadas en un solo lote en segundo plano con detección automática de duplicados.
+- Calificación por Voz sin Conexión: Responde en voz alta durante sesiones manos libres mediante reconocimiento de voz local y puntuación semántica.
+
+PROMESA DE PRIVACIDAD Y CÓDIGO ABIERTO
+- Cero anuncios, cero rastreadores, cero analíticas y cero muro de inicio de sesión — se abre directo en tu escritorio de estudio.
+- Las compilaciones FOSS de código abierto (F-Droid / IzzyOnDroid / GitHub Releases) no declaran permiso de internet y usan Tesseract OCR (Apache-2.0); tus mazos, diagramas e historial permanecen 100 % en tu dispositivo.
+- Las compilaciones de Google Play funcionan por defecto en almacenamiento local sin conexión con ML Kit integrado; la sincronización opcional con Google o Correo y la eliminación total de la cuenta están en Ajustes.

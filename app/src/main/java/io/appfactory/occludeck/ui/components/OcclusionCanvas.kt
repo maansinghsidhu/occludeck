@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.OcclusionMask
 import io.appfactory.occludeck.ui.theme.ArchivalInk
 import io.appfactory.occludeck.ui.theme.CrimsonHighlight
@@ -82,12 +84,7 @@ fun StudyOcclusionDiagram(
     var pan by remember(bitmap, activeMaskId) { mutableStateOf(Offset.Zero) }
     val onTapDiagramState = rememberUpdatedState(onTapDiagram)
     val activeLabel = masks.firstOrNull { it.id == activeMaskId }?.label.orEmpty()
-    val diagramA11y =
-        if (revealed) {
-            if (activeLabel.isNotBlank()) "Diagram revealed: $activeLabel" else "Diagram occlusion revealed"
-        } else {
-            "Diagram with ${masks.size} occlusion mask(s). Tap to reveal or double tap to zoom."
-        }
+    val diagramA11y = occlusionDiagramDescription(activeLabel, revealed, masks.size)
 
     Box(
         modifier =
@@ -146,6 +143,13 @@ fun StudyOcclusionDiagram(
             DiagramZoomChip(scale = scale, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp))
         }
     }
+}
+
+@Composable
+private fun occlusionDiagramDescription(activeLabel: String, revealed: Boolean, maskCount: Int): String = when {
+    revealed && activeLabel.isNotBlank() -> stringResource(R.string.occlusion_a11y_revealed_label, activeLabel)
+    revealed -> stringResource(R.string.occlusion_a11y_revealed)
+    else -> stringResource(R.string.occlusion_a11y_masked, maskCount)
 }
 
 @Composable
@@ -333,10 +337,11 @@ private fun EditorDiagramCanvas(
     }
 }
 
+@Composable
 private fun editorCanvasA11y(drawMode: Boolean, maskCount: Int): String = if (drawMode) {
-    "Occlusion diagram editor with $maskCount mask(s). Drag to draw or move boxes."
+    stringResource(R.string.occlusion_a11y_editor_draw, maskCount)
 } else {
-    "Occlusion diagram editor in zoom mode with $maskCount mask(s)."
+    stringResource(R.string.occlusion_a11y_editor_zoom, maskCount)
 }
 
 private fun Modifier.editorPanModifier(

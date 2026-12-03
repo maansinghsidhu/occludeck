@@ -1,16 +1,20 @@
 package io.appfactory.occludeck.ui.screens.study
 
+import android.content.Context
 import android.graphics.Bitmap
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.occludeck.AppContainer
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.Card
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.model.DeckSummary
 import io.appfactory.occludeck.domain.model.Rating
 import io.appfactory.occludeck.domain.text.CardFaces
 import io.appfactory.occludeck.domain.vision.VoiceGrader
+import io.appfactory.occludeck.platform.AppLocaleManager
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.VoiceIO
 import kotlinx.coroutines.Dispatchers
@@ -57,10 +61,14 @@ sealed interface VoiceAction {
 }
 
 private class VoiceRecallHelper(
+    private val context: Context,
     private val voiceIO: VoiceIO,
     private val state: MutableStateFlow<StudyUiState>,
     private val onRateCommand: (Rating) -> Unit,
 ) {
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocaleManager.wrapContext(context).getString(id, *args)
+
     fun handle(action: VoiceAction, card: Card?) {
         when (action) {
             is VoiceAction.SetEnabled -> toggle(action.enabled, card)
@@ -90,17 +98,21 @@ private class VoiceRecallHelper(
 
     private fun startListening(card: Card) {
         if (!voiceIO.available) {
-            val msg = "System offline speech service unavailable here; enter spoken phrase below to test grading."
+            val msg = str(R.string.study_msg_voice_unavailable)
             state.update { it.copy(voice = it.voice.copy(notice = msg)) }
             return
         }
-        state.update { it.copy(voice = it.voice.copy(listening = true, notice = "Listening…")) }
+        state.update {
+            it.copy(voice = it.voice.copy(listening = true, notice = str(R.string.study_msg_voice_listening)))
+        }
         voiceIO.listen { spoken ->
             val activeCard = state.value.currentCard
             if (activeCard == null || activeCard.id != card.id) return@listen
             if (spoken.isNullOrBlank()) {
                 state.update {
-                    it.copy(voice = it.voice.copy(listening = false, notice = "Didn't catch that. Tap mic to retry."))
+                    it.copy(
+                        voice = it.voice.copy(listening = false, notice = str(R.string.study_msg_voice_retry)),
+                    )
                 }
             } else {
                 evaluateSpoken(activeCard, spoken)
@@ -115,6 +127,7 @@ private class VoiceRecallHelper(
             return
         }
         val grade = VoiceGrader.grade(CardFaces.expected(card), spoken)
+        val gradeLabel = str(grade.labelRes)
         state.update {
             it.copy(
                 flipped = true,
@@ -122,7 +135,7 @@ private class VoiceRecallHelper(
                     listening = false,
                     transcript = spoken,
                     suggestedRating = grade,
-                    notice = "Suggested grade: ${grade.label}",
+                    notice = str(R.string.study_msg_voice_suggested, gradeLabel),
                 ),
             )
         }
@@ -148,7 +161,7 @@ class StudyViewModel(
             ),
         )
     val state: StateFlow<StudyUiState> = _state.asStateFlow()
-    private val voiceHelper = VoiceRecallHelper(voiceIO, _state) { rate(it) }
+    private val voiceHelper = VoiceRecallHelper(container.context, voiceIO, _state) { rate(it) }
     private var ratingInProgress = false
 
     init {

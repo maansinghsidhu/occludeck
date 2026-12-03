@@ -1,0 +1,21 @@
+Meistere Diagramme, Formeln und Vorlesungsnotizen mit Offline-FSRS-5-Spaced-Repetition und sofortiger Bildverdeckung — ohne Werbung, ohne Tracking und ohne Anmeldezwang.
+Fotografiere ein Lehrbuchdiagramm, Whiteboard oder einen Screenshot, um Beschriftungen abzudecken, wandle Notizen in atomare Lernkarten um und behalte volle Kontrolle durch Anki-.apkg-Export und JSON-Backups.
+Entwickelt für Medizin-, MINT- und Sprachlernende, die überall papierklare Konzentration wünschen — selbst im Flugmodus.
+
+KOSTENLOSE FUNKTIONEN
+- FSRS-5 Spaced-Repetition-Engine: Wissenschaftlicher FSRS-Planer mit Behaltenskurven, Intervallvorschau und 84-Tage-Lernheatmap.
+- Bildverdeckungs-Studio: Erfasse Diagramme per CameraX oder importiere Bilder, zeichne, verschiebe und skaliere Masken per Pinch-Zoom im Modus Alle verdecken / Eine verdecken.
+- Markdown, Offline-LaTeX & Anki .apkg: Formatiere Karten mit lokalem LaTeX und importiere oder exportiere jederzeit Standard-.apkg-Stapel oder JSON-Sicherungen.
+- Native Android-Stärken: Drehe und bewerte fällige Karten direkt im Glance-Startbildschirm-Widget, teile Screenshots direkt ins Studio und nutze App-Shortcuts.
+- Taktiles Karteikarten-Design: Warm-Alabaster-Hellmodus und Graphit-Tinten-Dunkelmodus (System / Hell / Dunkel) mit Linien, karmesinroten Masken, optionalem Material You und Haptik.
+
+PRO-FUNKTIONEN (100 % AUF DEM GERÄT)
+- Ein-Tipp-Auto-Verdeckung für Diagramme: Erkennt Textetiketten auf Anatomie-, Schaltplan- und Kartengrafiken automatisch und erzeugt interaktive Masken.
+- Snap Notes zu Atom-Karten: Extrahiert gedruckten oder handschriftlichen Text aus Heften und Tafeln in präzise Frage/Antwort- und Lückentext-Karten.
+- Mehrseiten-Stapel-Builder: Verarbeite 1 bis 20 fotografierte Seiten im Hintergrund mit automatischer Duplikaterkennung.
+- Offline-Sprachabfrage: Sprich Antworten freihändig ein mit lokaler Spracherkennung und semantischer Bewertung.
+
+DATENSCHUTZ & OPEN-SOURCE-VERSPRECHEN
+- Keine Werbung, keine Tracker, keine Analysen und kein Login-Zwang — startet direkt auf deinem Lernpult.
+- Open-Source-FOSS-Builds (F-Droid / IzzyOnDroid / GitHub Releases) fordern keine Internetberechtigung an und nutzen Tesseract OCR (Apache-2.0); alle Daten bleiben lokal.
+- Google-Play-Builds speichern standardmäßig lokal mit integriertem ML Kit; optionale Google-/E-Mail-Synchronisierung und Kontolöschung befinden sich sauber in den Einstellungen.

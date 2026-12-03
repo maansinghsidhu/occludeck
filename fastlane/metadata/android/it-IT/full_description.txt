@@ -1,0 +1,21 @@
+Padroneggia schemi, formule e appunti con la ripetizione dilazionata FSRS-5 offline e l'occlusione istantanea delle immagini — zero pubblicità, zero tracciamento e nessuna registrazione forzata.
+Fotografa un diagramma, una lavagna o uno screenshot per mascherare le etichette, trasforma gli appunti in flashcard atomiche di richiamo attivo e mantieni il pieno controllo con export Anki .apkg e backup JSON.
+Progettata per studenti di medicina, STEM e lingue che vogliono concentrazione nitida su carta ovunque — anche in modalità aereo.
+
+FUNZIONI GRATUITE
+- Motore FSRS-5: Pianificatore scientifico di ripetizione dilazionata con curve di ritenzione, anteprima intervalli e mappa di calore a 84 giorni.
+- Studio Occlusione Immagini: Acquisisci schemi e appunti con CameraX o importa qualsiasi immagine, poi disegna, sposta o ridimensiona le maschere con zoom fluido e modalità Nascondi Tutto / Nascondi Uno.
+- Markdown, LaTeX offline e Anki .apkg: Formatta le schede con matematica LaTeX locale e importa o esporta mazzi .apkg standard o backup JSON senza vincoli.
+- Superpoteri nativi Android: Gira e valuta le schede in scadenza dal widget Glance nella schermata Home, condividi screenshot verso lo studio e apri rapido con le scorciatoie.
+- Design tattile a schedario: Modalità chiara Alabastro Caldo e scura Inchiostro Grafite (Sistema / Chiaro / Scuro) con righe, margine cremisi, Material You opzionale e aptica.
+
+FUNZIONI PRO (100% SUL DISPOSITIVO)
+- Auto-Occlusione Schemi in Un Tocco: Rileva automaticamente etichette e riquadri di testo su anatomia, circuiti e mappe per generare maschere in un tocco.
+- Appunti in Schede Atomiche (Snap Notes): Estrae testo stampato o manoscritto da quaderni e lavagne in schede D&R e Cloze mirate.
+- Creatore Batch Multi-Pagina: Elabora da 1 a 20 pagine fotografate in un unico lotto in background con rilevamento automatico dei duplicati.
+- Valutazione Vocale Offline: Pronuncia le risposte a voce alta a mani libere con riconoscimento vocale locale e punteggio semantico.
+
+PROMESSA DI PRIVACY E OPEN SOURCE
+- Zero pubblicità, zero tracciatori, zero telemetria e nessun muro d'accesso — si apre subito sulla tua Scrivania di studio.
+- Le build FOSS open source (F-Droid / IzzyOnDroid / GitHub Releases) non dichiarano il permesso Internet e usano Tesseract OCR (Apache-2.0); tutto resta sul dispositivo.
+- Le build Google Play archiviano localmente per impostazione predefinita con ML Kit integrato; sincronizzazione opzionale Google o Email ed eliminazione account in Impostazioni.

@@ -59,9 +59,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.OcclusionMask
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.DemoDiagram
@@ -271,7 +273,7 @@ private fun StudioDialogs(
     if (showCamera) {
         CameraCaptureDialog(
             imageStore = imageStore,
-            title = "Snap Diagram",
+            title = stringResource(R.string.studio_camera_title),
             onCaptured = onCaptured,
             onDismiss = onDismissCamera,
         )
@@ -290,11 +292,14 @@ private fun StudioHeader(onBack: () -> Unit, maskCount: Int) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
             Column {
-                Text("Image Occlusion Studio", style = MaterialTheme.typography.headlineSmall)
-                Text("$maskCount mask(s) · drag boxes or pinch-zoom", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.studio_title), style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    stringResource(R.string.studio_subtitle, maskCount),
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
     }
@@ -307,19 +312,19 @@ private fun SourcePickerRow(onCamera: () -> Unit, onGallery: () -> Unit, onSelec
             FilledTonalButton(onClick = onCamera, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Camera")
+                Text(stringResource(R.string.studio_btn_camera))
             }
         }
         item {
             FilledTonalButton(onClick = onGallery, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Gallery")
+                Text(stringResource(R.string.studio_btn_gallery))
             }
         }
         items(DemoDiagrams.all, key = { it.id }) { demo ->
             OutlinedButton(onClick = { onSelectDemo(demo) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Demo: ${demo.title}")
+                Text(stringResource(R.string.studio_demo_chip, stringResource(demo.titleRes)))
             }
         }
     }
@@ -345,13 +350,13 @@ private fun StudioToolbar(
             selected = state.drawMode,
             onClick = { onToggleDraw(true) },
             leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp)) },
-            label = { Text("Draw Box") },
+            label = { Text(stringResource(R.string.studio_tool_draw_box)) },
         )
         FilterChip(
             selected = !state.drawMode,
             onClick = { onToggleDraw(false) },
             leadingIcon = { Icon(Icons.Outlined.PanTool, contentDescription = null, modifier = Modifier.size(16.dp)) },
-            label = { Text("Pinch Zoom") },
+            label = { Text(stringResource(R.string.studio_tool_pinch_zoom)) },
         )
         if (zoomScale > 1.05f) {
             OutlinedButton(onClick = onResetZoom, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -370,15 +375,25 @@ private fun StudioToolbar(
                     modifier = Modifier.size(16.dp),
                 )
             },
-            label = { Text(if (state.hideAll) "Hide All" else "Hide One") },
+            label = {
+                Text(stringResource(if (state.hideAll) R.string.occlusion_hide_all else R.string.occlusion_hide_one))
+            },
         )
         IconButton(onClick = onUndo, enabled = state.undoStack.isNotEmpty(), modifier = Modifier.size(48.dp)) {
-            Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = "Undo mask")
+            Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = stringResource(R.string.studio_cd_undo))
         }
         Button(onClick = onAutoOcclude, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text(if (state.tier == AppTier.PRO) "Auto-Occlude" else "Auto-Occlude (Pro)")
+            Text(
+                stringResource(
+                    if (state.tier == AppTier.PRO) {
+                        R.string.studio_btn_auto_occlude
+                    } else {
+                        R.string.studio_btn_auto_occlude_pro
+                    },
+                ),
+            )
         }
     }
 }
@@ -398,14 +413,16 @@ private fun MaskInspectorCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionLabel("Masks (${state.masks.size})")
+            SectionLabel(stringResource(R.string.studio_masks_section, state.masks.size))
             if (state.masks.isNotEmpty()) {
-                TextButton(onClick = onClearAll, modifier = Modifier.heightIn(min = 48.dp)) { Text("Clear All") }
+                TextButton(onClick = onClearAll, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.studio_btn_clear_all))
+                }
             }
         }
         if (state.masks.isEmpty()) {
             Text(
-                "Drag on the diagram in Draw Box mode to mask labels, or run Auto-Occlude (Pro).",
+                stringResource(R.string.studio_masks_empty_hint),
                 style = MaterialTheme.typography.bodySmall,
             )
         } else {
@@ -428,12 +445,15 @@ private fun MaskInspectorCard(
                 OutlinedTextField(
                     value = selected.label,
                     onValueChange = { onUpdateMask(selected.copy(label = it)) },
-                    label = { Text("Answer label for #${selected.id}") },
+                    label = { Text(stringResource(R.string.studio_mask_label_hint, selected.id)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onDeleteSelected, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete mask #${selected.id}")
+                    Icon(
+                        Icons.Outlined.DeleteOutline,
+                        contentDescription = stringResource(R.string.studio_cd_delete_mask, selected.id),
+                    )
                 }
             }
         }
@@ -449,15 +469,17 @@ private fun SaveOcclusionCard(
     onSave: () -> Unit,
 ) {
     var deckMenu by remember { mutableStateOf(false) }
-    val deckName = state.decks.firstOrNull { it.id == state.targetDeckId }?.name ?: "Diagrams"
+    val deckName =
+        state.decks.firstOrNull { it.id == state.targetDeckId }?.name
+            ?: stringResource(R.string.studio_default_deck)
 
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("Save Occlusion Set")
+        SectionLabel(stringResource(R.string.studio_save_section))
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = state.title,
             onValueChange = onTitleChange,
-            label = { Text("Diagram title") },
+            label = { Text(stringResource(R.string.studio_field_title)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -469,7 +491,11 @@ private fun SaveOcclusionCard(
         ) {
             Box {
                 OutlinedButton(onClick = { deckMenu = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Deck: $deckName", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.studio_deck_button, deckName),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 DropdownMenu(expanded = deckMenu, onDismissRequest = { deckMenu = false }) {
                     state.decks.forEach { d ->
@@ -487,7 +513,11 @@ private fun SaveOcclusionCard(
             ) {
                 Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Save ${state.masks.size} Card(s)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.studio_btn_save_cards, state.masks.size),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -496,11 +526,10 @@ private fun SaveOcclusionCard(
 @Composable
 private fun EmptyStudioPrompt() {
     IndexCard(modifier = Modifier.fillMaxWidth()) {
-        Text("Load a diagram to start occluding", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.studio_empty_title), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
         Text(
-            "Snap a textbook diagram with Camera, pick from Gallery, share any screenshot into OccluDeck, " +
-                "or tap a built-in Demo Diagram above.",
+            stringResource(R.string.studio_empty_body),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -511,19 +540,24 @@ private fun AutoOccludeProDialog(onDismiss: () -> Unit, onOpenSettings: () -> Un
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
-        title = { Text("One-Tap Auto-Occlusion (Pro)", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(stringResource(R.string.studio_pro_dialog_title), style = MaterialTheme.typography.headlineSmall)
+        },
         text = {
             Text(
-                "One-Tap Auto-Occlusion detects every text label and bounding box on anatomy, circuit, and map " +
-                    "diagrams completely offline.",
+                stringResource(R.string.studio_pro_dialog_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
-            Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text("View Pro Plans") }
+            Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.btn_view_pro_plans))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Draw Manually") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.studio_pro_dialog_dismiss))
+            }
         },
     )
 }

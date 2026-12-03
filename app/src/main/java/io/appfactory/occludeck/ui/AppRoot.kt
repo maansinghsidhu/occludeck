@@ -1,6 +1,7 @@
 package io.appfactory.occludeck.ui
 
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -53,6 +55,7 @@ import androidx.navigation.navArgument
 import io.appfactory.occludeck.AppContainer
 import io.appfactory.occludeck.LaunchIntentTarget
 import io.appfactory.occludeck.OccluDeckApplication
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.ui.screens.auth.AuthScreen
 import io.appfactory.occludeck.ui.screens.auth.AuthViewModel
 import io.appfactory.occludeck.ui.screens.desk.DeckDetailScreen
@@ -71,11 +74,11 @@ import io.appfactory.occludeck.ui.screens.study.StudyScreen
 import io.appfactory.occludeck.ui.screens.study.StudyViewModel
 import kotlinx.coroutines.launch
 
-private enum class TopTab(val route: String, val label: String, val icon: ImageVector) {
-    DESK("desk", "Desk", Icons.Outlined.Style),
-    STUDY("study", "Study", Icons.Outlined.PlayArrow),
-    STATS("stats", "Stats", Icons.Outlined.BarChart),
-    SETTINGS("settings", "Settings", Icons.Outlined.Settings),
+private enum class TopTab(val route: String, @StringRes val labelRes: Int, val icon: ImageVector) {
+    DESK("desk", R.string.nav_desk, Icons.Outlined.Style),
+    STUDY("study", R.string.nav_study, Icons.Outlined.PlayArrow),
+    STATS("stats", R.string.nav_stats, Icons.Outlined.BarChart),
+    SETTINGS("settings", R.string.nav_settings, Icons.Outlined.Settings),
 }
 
 private object Routes {
@@ -194,11 +197,12 @@ fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null) {
 private fun DeckBottomBar(currentRoute: String, navController: NavHostController) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
         TopTab.entries.forEach { tab ->
+            val label = stringResource(tab.labelRes)
             NavigationBarItem(
                 selected = currentRoute.startsWith(tab.route),
                 onClick = { navController.navigateSingleTop(tab.route) },
-                icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(tab.icon, contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -211,11 +215,12 @@ private fun DeckNavRail(currentRoute: String, navController: NavHostController) 
         windowInsets = WindowInsets(0),
     ) {
         TopTab.entries.forEach { tab ->
+            val label = stringResource(tab.labelRes)
             NavigationRailItem(
                 selected = currentRoute.startsWith(tab.route),
                 onClick = { navController.navigateSingleTop(tab.route) },
-                icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(tab.icon, contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -323,10 +328,11 @@ private fun NavGraphBuilder.secondaryStudioRoutes(
             },
         ),
     ) { entry ->
+        val defaultDeckName = stringResource(R.string.deck_default_name)
         val deckId = entry.arguments?.getLong("deckId") ?: 0L
         val deskState by controllers.desk.state.collectAsStateWithLifecycle()
         val liveName = deskState.decks.firstOrNull { it.id == deckId }?.name
-        val name = liveName ?: entry.arguments?.getString("name").orEmpty().ifBlank { "Deck" }
+        val name = liveName ?: entry.arguments?.getString("name").orEmpty().ifBlank { defaultDeckName }
         DeckDetailScreen(
             deckId = deckId,
             deckName = name,

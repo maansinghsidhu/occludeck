@@ -2,14 +2,17 @@ package io.appfactory.occludeck.ui.screens.studio
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.occludeck.AppContainer
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.DeckSummary
 import io.appfactory.occludeck.domain.model.MaskJson
 import io.appfactory.occludeck.domain.model.OcclusionMask
 import io.appfactory.occludeck.domain.vision.LabelMerger
+import io.appfactory.occludeck.platform.AppLocaleManager
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.DemoDiagram
 import io.appfactory.occludeck.platform.DemoDiagrams
@@ -108,6 +111,9 @@ class OcclusionStudioViewModel(
         }
     }
 
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocaleManager.wrapContext(container.context).getString(id, *args)
+
     fun loadImagePath(path: String, suggestedTitle: String = "") {
         viewModelScope.launch {
             _state.update { it.copy(busy = true) }
@@ -121,7 +127,7 @@ class OcclusionStudioViewModel(
                     undoStack = emptyList(),
                     selectedMaskId = null,
                     busy = false,
-                    statusMessage = if (bmp == null) "Could not load selected image." else null,
+                    statusMessage = if (bmp == null) str(R.string.studio_msg_load_failed) else null,
                 )
             }
             persistSavedState()
@@ -135,7 +141,7 @@ class OcclusionStudioViewModel(
             if (path != null) {
                 loadImagePath(path)
             } else {
-                _state.update { it.copy(busy = false, statusMessage = "Failed to import selected photo.") }
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_import_failed)) }
             }
         }
     }
@@ -148,16 +154,17 @@ class OcclusionStudioViewModel(
                     val (rendered, _) = DemoDiagrams.render(diagram)
                     container.images.saveBitmap(rendered) to rendered
                 }
+            val localizedTitle = str(diagram.titleRes)
             _state.update {
                 it.copy(
                     imagePath = path,
                     bitmap = bmp,
-                    title = diagram.title,
+                    title = localizedTitle,
                     masks = emptyList(),
                     undoStack = emptyList(),
                     selectedMaskId = null,
                     busy = false,
-                    statusMessage = "Loaded demo: ${diagram.title}. Draw boxes or tap Auto-Occlude.",
+                    statusMessage = str(R.string.studio_msg_demo_loaded, localizedTitle),
                 )
             }
             persistSavedState()
@@ -169,19 +176,19 @@ class OcclusionStudioViewModel(
         val bmp = cur.bitmap ?: return
         if (cur.tier != AppTier.PRO) return
         viewModelScope.launch {
-            _state.update { it.copy(busy = true, statusMessage = "Scanning diagram labels…") }
+            _state.update { it.copy(busy = true, statusMessage = str(R.string.studio_msg_scanning)) }
             val result = withContext(Dispatchers.Default) { container.vision.analyze(bmp, VisionMode.DIAGRAM) }
             val detected = LabelMerger.toMasks(result.words, merge = true)
             _state.update { s ->
                 if (detected.isEmpty()) {
-                    s.copy(busy = false, statusMessage = "No text boxes detected via ${result.engineName}.")
+                    s.copy(busy = false, statusMessage = str(R.string.studio_msg_no_boxes, result.engineName))
                 } else {
                     s.copy(
                         undoStack = s.undoStack + listOf(s.masks),
                         masks = detected,
                         selectedMaskId = detected.firstOrNull()?.id,
                         busy = false,
-                        statusMessage = "Auto-occluded ${detected.size} label(s) via ${result.engineName}",
+                        statusMessage = str(R.string.studio_msg_auto_occluded, detected.size, result.engineName),
                     )
                 }
             }
@@ -202,16 +209,16 @@ class OcclusionStudioViewModel(
             _state.update { it.copy(busy = true) }
             val created =
                 withContext(Dispatchers.IO) {
-                    val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck("Diagrams")
+                    val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(str(R.string.studio_default_deck))
                     container.cards.addOcclusion(
                         deckId = deckId,
                         imagePath = path,
                         masks = cur.masks,
-                        title = cur.title.ifBlank { "Diagram occlusion" },
+                        title = cur.title.ifBlank { str(R.string.studio_msg_default_title) },
                         hideAll = cur.hideAll,
                     )
                 }
-            _state.update { it.copy(busy = false, statusMessage = "Saved ${created.size} occlusion card(s)") }
+            _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_saved_cards, created.size)) }
             onSaved(created.size)
         }
     }

@@ -6,15 +6,18 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.occludeck.AppContainer
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.data.repository.addDraftsToDeck
 import io.appfactory.occludeck.domain.model.DeckSummary
 import io.appfactory.occludeck.domain.vision.AtomicCardGenerator
 import io.appfactory.occludeck.domain.vision.DraftCard
 import io.appfactory.occludeck.domain.vision.DuplicateDetector
+import io.appfactory.occludeck.platform.AppLocaleManager
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.VisionMode
 import kotlinx.coroutines.Dispatchers
@@ -107,14 +110,21 @@ class SnapNotesViewModel(
         persistState()
     }
 
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocaleManager.wrapContext(container.context).getString(id, *args)
+
     fun addImagePaths(paths: List<String>) {
         if (paths.isEmpty()) return
         _state.update { cur ->
             val room = (MAX_BATCH_PAGES - cur.pages.size).coerceAtLeast(0)
-            val additions = paths.take(room).map { path -> NotePageItem(nextPageId++, "Page $nextPageId", path) }
+            val additions =
+                paths.take(room).map { path ->
+                    val pageNum = nextPageId++
+                    NotePageItem(pageNum, str(R.string.snap_msg_page_label, pageNum + 1), path)
+                }
             cur.copy(
                 pages = cur.pages + additions,
-                statusMessage = if (paths.size > room) "Batch cap is $MAX_BATCH_PAGES pages." else null,
+                statusMessage = if (paths.size > room) str(R.string.snap_msg_batch_cap, MAX_BATCH_PAGES) else null,
             )
         }
         persistState()
@@ -141,7 +151,7 @@ class SnapNotesViewModel(
                     "Action potential depolarization is driven by rapid **sodium** influx.",
                 ).joinToString("\n")
             _state.update { cur ->
-                val item = NotePageItem(nextPageId++, "Demo Lecture Page", path)
+                val item = NotePageItem(nextPageId++, str(R.string.snap_msg_demo_page_label), path)
                 cur.copy(
                     pages = (cur.pages + item).take(MAX_BATCH_PAGES),
                     pastedNotes = if (cur.pastedNotes.isBlank()) sampleText else cur.pastedNotes,
@@ -187,9 +197,9 @@ class SnapNotesViewModel(
                 val dupCount = selections.count { it.draft.isDuplicate }
                 val msg =
                     if (selections.isEmpty()) {
-                        "No structured flashcards found; try adding bullet definitions or clear text."
+                        str(R.string.snap_msg_no_drafts)
                     } else {
-                        "Generated ${selections.size} atomic card(s) ($dupCount duplicate flagged)"
+                        str(R.string.snap_msg_generated, selections.size, dupCount)
                     }
                 _state.update { it.copy(processing = false, drafts = selections, statusMessage = msg) }
             }
@@ -197,7 +207,7 @@ class SnapNotesViewModel(
 
     fun cancelBatch() {
         batchJob?.cancel()
-        _state.update { it.copy(processing = false, statusMessage = "Batch cancelled") }
+        _state.update { it.copy(processing = false, statusMessage = str(R.string.snap_msg_cancelled)) }
     }
 
     fun saveSelectedDrafts(onSaved: () -> Unit) {
@@ -207,7 +217,7 @@ class SnapNotesViewModel(
         viewModelScope.launch {
             val added =
                 withContext(Dispatchers.IO) {
-                    val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck("Lecture Notes")
+                    val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(str(R.string.snap_default_deck))
                     addDraftsToDeck(deckId, chosen, container.cards)
                 }
             _state.update {
@@ -215,7 +225,7 @@ class SnapNotesViewModel(
                     drafts = emptyList(),
                     pages = emptyList(),
                     pastedNotes = "",
-                    statusMessage = "Added $added atomic card(s) to deck",
+                    statusMessage = str(R.string.snap_msg_added_cards, added),
                 )
             }
             persistState()

@@ -1,0 +1,8 @@
+OccluDeck v1.0.0 — Version Initiale
+
+- Moteur FSRS-5 avec courbes de rétention et carte d'activité sur 84 jours
+- Studio d'occlusion manuel et automatique (Tout Masquer / Un Seul)
+- Markdown + LaTeX hors ligne et import/export Anki .apkg + JSON
+- Snap Notes en fiches atomiques, Lot (1-20 pages) et Rappel Vocal
+- Widget Glance d'accueil, Partage cible et Raccourcis d'application
+- Thème tactile Fiches (Système / Clair / Sombre) et synchro optionnelle

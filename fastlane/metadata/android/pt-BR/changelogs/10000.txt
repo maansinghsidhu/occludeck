@@ -1,0 +1,8 @@
+OccluDeck v1.0.0 — Lançamento Inicial
+
+- Motor FSRS-5 de repetição espaçada com curvas de retenção e mapa de 84 dias
+- Estúdio de oclusão manual e automática em um toque (Ocultar Tudo / Um)
+- Markdown + LaTeX offline e exportação Anki .apkg + backup JSON
+- Notas para Cartões Atômicos, Lote (1-20 páginas) e Recordação por Voz
+- Widget Glance na tela inicial, Alvo de Compartilhamento e Atalhos
+- Tema tátil de fichas (Sistema / Claro / Escuro) e sincronização opcional

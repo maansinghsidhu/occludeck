@@ -58,11 +58,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.model.DeckSummary
 import io.appfactory.occludeck.platform.AppTier
@@ -188,7 +190,7 @@ private fun DeskContentList(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        Text("Preparing desk…", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.desk_preparing), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -226,29 +228,45 @@ private fun DeskDialogs(
     onSaveCard: (CardType, String, String) -> Unit,
 ) {
     if (showNewDeck) {
-        DeckNameDialog("New Index Deck", "", "Create", onDismissNewDeck, onCreateDeck)
+        DeckNameDialog(
+            stringResource(R.string.desk_new_index_deck),
+            "",
+            stringResource(R.string.action_create),
+            onDismissNewDeck,
+            onCreateDeck,
+        )
     }
     renameTarget?.let { target ->
-        DeckNameDialog("Rename Deck", target.name, "Save", onDismissRename) { onRenameDeck(target.id, it) }
+        DeckNameDialog(
+            stringResource(R.string.desk_rename_deck),
+            target.name,
+            stringResource(R.string.action_save),
+            onDismissRename,
+        ) { onRenameDeck(target.id, it) }
     }
     deleteTarget?.let { target ->
         AlertDialog(
             onDismissRequest = onDismissDelete,
-            title = { Text("Delete \"${target.name}\"?", style = MaterialTheme.typography.headlineSmall) },
+            title = {
+                Text(
+                    stringResource(R.string.desk_delete_deck_title, target.name),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            },
             text = {
                 Text(
-                    "This removes the deck and its ${target.total} card(s) from this device.",
+                    stringResource(R.string.desk_delete_deck_body, target.total),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
             confirmButton = {
                 Button(onClick = { onConfirmDelete(target) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Delete")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismissDelete, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )
@@ -267,9 +285,9 @@ private fun DeskHeader(state: DeskUiState) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("OccluDeck", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
             Text(
-                "${state.reviewsToday} reviewed today · ${state.totalCards} cards",
+                stringResource(R.string.desk_header_subtitle, state.reviewsToday, state.totalCards),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -285,7 +303,7 @@ private fun DeskHeader(state: DeskUiState) {
             border = if (state.tier == AppTier.PRO) BorderStroke(1.dp, deckColors.again.copy(alpha = 0.55f)) else null,
         ) {
             Text(
-                if (state.tier == AppTier.PRO) "PRO" else "FREE",
+                stringResource(if (state.tier == AppTier.PRO) R.string.tier_pro else R.string.tier_free),
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color =
@@ -311,15 +329,19 @@ private fun HeroStudyCard(
 ) {
     val ready = state.totalDue + state.totalNew
     IndexCard(modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("Today's Desk Queue")
+        SectionLabel(stringResource(R.string.desk_queue_section))
         Spacer(Modifier.height(6.dp))
         Text(
-            if (ready > 0) "$ready cards ready for recall" else "All decks caught up",
+            if (ready > 0) {
+                stringResource(R.string.desk_cards_ready, ready)
+            } else {
+                stringResource(R.string.desk_all_caught_up)
+            },
             style = MaterialTheme.typography.headlineSmall,
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "${state.totalDue} due · ${state.totalNew} new across ${state.decks.size} deck(s)",
+            stringResource(R.string.desk_queue_counts, state.totalDue, state.totalNew, state.decks.size),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -331,7 +353,13 @@ private fun HeroStudyCard(
         ) {
             Icon(Icons.Outlined.PlayArrow, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text(if (ready > 0) "Study Due Cards ($ready)" else "Browse Study Session")
+            Text(
+                if (ready > 0) {
+                    stringResource(R.string.desk_study_due_cards, ready)
+                } else {
+                    stringResource(R.string.desk_browse_study_session)
+                },
+            )
         }
         Spacer(Modifier.height(10.dp))
         FlowRow(
@@ -339,10 +367,10 @@ private fun HeroStudyCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            QuickToolButton("Occlude Diagram", Icons.Outlined.CropFree, onOpenStudio)
-            QuickToolButton("Snap Notes", Icons.Outlined.AutoAwesome, onOpenSnapNotes)
-            QuickToolButton("New Card", Icons.Outlined.Add, onNewCard)
-            QuickToolButton("Import .apkg", Icons.Outlined.FileOpen, onImportApkg)
+            QuickToolButton(stringResource(R.string.desk_tool_occlude_diagram), Icons.Outlined.CropFree, onOpenStudio)
+            QuickToolButton(stringResource(R.string.desk_tool_snap_notes), Icons.Outlined.AutoAwesome, onOpenSnapNotes)
+            QuickToolButton(stringResource(R.string.desk_tool_new_card), Icons.Outlined.Add, onNewCard)
+            QuickToolButton(stringResource(R.string.desk_tool_import_apkg), Icons.Outlined.FileOpen, onImportApkg)
         }
     }
 }
@@ -363,11 +391,11 @@ private fun DeskSectionHeader(onNewDeck: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SectionLabel("Card Decks")
+        SectionLabel(stringResource(R.string.desk_section_card_decks))
         TextButton(onClick = onNewDeck, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text("New Deck")
+            Text(stringResource(R.string.desk_btn_new_deck))
         }
     }
 }
@@ -383,6 +411,7 @@ private fun DeckStackCard(
 ) {
     val colors = DeckTheme.colors
     var menuOpen by remember { mutableStateOf(false) }
+    val cardCd = stringResource(R.string.desk_card_cd, deck.name, deck.dueCount, deck.newCount)
 
     Box(modifier = Modifier.fillMaxWidth()) {
         Surface(
@@ -397,7 +426,7 @@ private fun DeckStackCard(
                 .fillMaxWidth()
                 .padding(end = 6.dp, bottom = 6.dp)
                 .clickable(onClick = onOpen)
-                .semantics { contentDescription = "Deck ${deck.name}, ${deck.dueCount} due, ${deck.newCount} new" },
+                .semantics { contentDescription = cardCd },
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -416,36 +445,67 @@ private fun DeckStackCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        DeckStatBadge("${deck.dueCount} DUE", colors.again)
-                        DeckStatBadge("${deck.newCount} NEW", MaterialTheme.colorScheme.primary)
-                        DeckStatBadge("${deck.total} TOTAL", MaterialTheme.colorScheme.onSurfaceVariant)
+                        DeckStatBadge(stringResource(R.string.desk_badge_due, deck.dueCount), colors.again)
+                        DeckStatBadge(
+                            stringResource(R.string.desk_badge_new, deck.newCount),
+                            MaterialTheme.colorScheme.primary,
+                        )
+                        DeckStatBadge(
+                            stringResource(R.string.desk_badge_total, deck.total),
+                            MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onStudy, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Outlined.PlayArrow, contentDescription = "Study ${deck.name}")
+                        Icon(
+                            Icons.Outlined.PlayArrow,
+                            contentDescription = stringResource(R.string.desk_cd_study_deck, deck.name),
+                        )
                     }
-                    Box {
-                        IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Outlined.MoreVert, contentDescription = "Deck options")
-                        }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(text = { Text("Browse & Edit") }, onClick = {
-                                menuOpen = false
-                                onOpen()
-                            })
-                            DropdownMenuItem(text = { Text("Rename") }, onClick = {
-                                menuOpen = false
-                                onRename()
-                            })
-                            DropdownMenuItem(text = { Text("Delete") }, onClick = {
-                                menuOpen = false
-                                onDelete()
-                            })
-                        }
-                    }
+                    DeckOverflowMenu(
+                        menuOpen = menuOpen,
+                        onOpenMenu = { menuOpen = true },
+                        onDismissMenu = { menuOpen = false },
+                        onOpen = onOpen,
+                        onRename = onRename,
+                        onDelete = onDelete,
+                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DeckOverflowMenu(
+    menuOpen: Boolean,
+    onOpenMenu: () -> Unit,
+    onDismissMenu: () -> Unit,
+    onOpen: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Box {
+        IconButton(onClick = onOpenMenu, modifier = Modifier.size(48.dp)) {
+            Icon(
+                Icons.Outlined.MoreVert,
+                contentDescription = stringResource(R.string.desk_cd_deck_options),
+            )
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = onDismissMenu) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.desk_menu_browse_edit)) }, onClick = {
+                onDismissMenu()
+                onOpen()
+            })
+            DropdownMenuItem(text = { Text(stringResource(R.string.desk_menu_rename)) }, onClick = {
+                onDismissMenu()
+                onRename()
+            })
+            DropdownMenuItem(text = { Text(stringResource(R.string.action_delete)) }, onClick = {
+                onDismissMenu()
+                onDelete()
+            })
         }
     }
 }
@@ -468,16 +528,20 @@ private fun EmptyDeskCard(onCreateDeck: () -> Unit, onOpenStudio: () -> Unit) {
     IndexCard(modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.Outlined.Style, contentDescription = null, modifier = Modifier.size(36.dp))
         Spacer(Modifier.height(8.dp))
-        Text("Your desk is clear", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.desk_empty_title), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(4.dp))
         Text(
-            "Create a deck, import an Anki .apkg archive, or open the Image Occlusion Studio.",
+            stringResource(R.string.desk_empty_body),
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onCreateDeck, modifier = Modifier.heightIn(min = 48.dp)) { Text("Create Deck") }
-            OutlinedButton(onClick = onOpenStudio, modifier = Modifier.heightIn(min = 48.dp)) { Text("Occlude") }
+            Button(onClick = onCreateDeck, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.desk_btn_create_deck))
+            }
+            OutlinedButton(onClick = onOpenStudio, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.desk_btn_occlude))
+            }
         }
     }
 }
@@ -498,7 +562,7 @@ private fun DeckNameDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Deck name") },
+                label = { Text(stringResource(R.string.desk_field_deck_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -513,7 +577,9 @@ private fun DeckNameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }

@@ -44,12 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.platform.ImageStore
 import java.io.File
 import java.util.UUID
@@ -118,17 +120,16 @@ private fun PermissionFallbackBody(title: String, onRequest: () -> Unit, onDismi
         Text(title, style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Camera permission lets you snap textbook diagrams or handwritten notes offline. " +
-                "You can still pick photos or use built-in demo diagrams without it.",
+            stringResource(R.string.camera_permission_rationale),
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(onClick = onRequest, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Grant Camera")
+                Text(stringResource(R.string.camera_btn_grant))
             }
             Button(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         }
     }
@@ -165,7 +166,7 @@ private fun CameraPreviewBody(
                     provider.unbindAll()
                     provider.bindToLifecycle(lifecycleOwner, selector, preview, imageCapture)
                 }.onFailure {
-                    onError("Camera hardware unavailable on this device. Pick from Gallery or use a Demo Diagram.")
+                    onError(context.getString(R.string.camera_error_unavailable))
                 }
             },
             executor,
@@ -188,7 +189,7 @@ private fun CameraPreviewBody(
             }
             Surface(shape = CircleShape, color = overlayColor) {
                 IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Close camera")
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.camera_cd_close))
                 }
             }
         }
@@ -214,7 +215,7 @@ private fun CameraPreviewBody(
                 },
                 modifier = Modifier.size(64.dp),
             ) {
-                Icon(Icons.Outlined.CameraAlt, contentDescription = "Capture photo")
+                Icon(Icons.Outlined.CameraAlt, contentDescription = stringResource(R.string.camera_cd_capture))
             }
         }
     }
@@ -240,14 +241,18 @@ private fun capturePhoto(
                 val saved = runCatching { imageStore.importFile(temp) }.getOrNull()
                 temp.delete()
                 mainExecutor.execute {
-                    if (saved != null) callbacks.onCaptured(saved) else callbacks.onError("Could not decode photo.")
+                    if (saved != null) {
+                        callbacks.onCaptured(saved)
+                    } else {
+                        callbacks.onError(context.getString(R.string.camera_error_decode))
+                    }
                 }
             }
 
             override fun onError(exception: ImageCaptureException) {
                 temp.delete()
                 mainExecutor.execute {
-                    callbacks.onError(exception.message ?: "Capture failed")
+                    callbacks.onError(exception.message ?: context.getString(R.string.camera_error_capture_failed))
                 }
             }
         },

@@ -2,12 +2,15 @@ package io.appfactory.occludeck.ui.screens.desk
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.occludeck.AppContainer
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.Card
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.model.DeckSummary
+import io.appfactory.occludeck.platform.AppLocaleManager
 import io.appfactory.occludeck.platform.AppTier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -81,6 +84,9 @@ class DeskViewModel(private val container: AppContainer) : ViewModel() {
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DeskUiState())
 
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocaleManager.wrapContext(container.context).getString(id, *args)
+
     fun observeDeckCards(deckId: Long): Flow<List<Card>> = container.cards.observeCards(deckId)
 
     fun mutateDeck(mutation: DeckMutation) {
@@ -89,18 +95,19 @@ class DeskViewModel(private val container: AppContainer) : ViewModel() {
                 when (mutation) {
                     is DeckMutation.Create -> {
                         container.decks.createDeck(mutation.name)
-                        status.value = "Created deck \"${mutation.name.trim().ifBlank { "Untitled deck" }}\""
+                        val cleanName = mutation.name.trim().ifBlank { str(R.string.desk_msg_untitled_deck) }
+                        status.value = str(R.string.desk_msg_created_deck, cleanName)
                     }
                     is DeckMutation.Rename -> {
                         container.decks.renameDeck(mutation.id, mutation.name)
-                        status.value = "Renamed deck"
+                        status.value = str(R.string.desk_msg_renamed_deck)
                     }
                     is DeckMutation.Delete -> {
                         container.decks.deleteDeck(mutation.id)
-                        status.value = "Deleted deck"
+                        status.value = str(R.string.desk_msg_deleted_deck)
                     }
                 }
-            }.onFailure { status.value = it.message ?: "Deck update failed" }
+            }.onFailure { status.value = it.message ?: str(R.string.desk_msg_deck_failed) }
         }
     }
 
@@ -111,30 +118,30 @@ class DeskViewModel(private val container: AppContainer) : ViewModel() {
                     is CardMutation.Create -> saveNewCard(mutation)
                     is CardMutation.Update -> {
                         container.cards.updateCardContent(mutation.cardId, mutation.front, mutation.back)
-                        status.value = "Card updated"
+                        status.value = str(R.string.desk_msg_card_updated)
                     }
                     is CardMutation.Delete -> {
                         container.repository.deleteCard(mutation.cardId)
-                        status.value = "Card deleted"
+                        status.value = str(R.string.desk_msg_card_deleted)
                     }
                     is CardMutation.ToggleHideAll -> {
                         container.repository.setGroupHideAll(mutation.groupId, mutation.hideAll)
                     }
                 }
-            }.onFailure { status.value = it.message ?: "Card update failed" }
+            }.onFailure { status.value = it.message ?: str(R.string.desk_msg_card_failed) }
         }
     }
 
     private suspend fun saveNewCard(cmd: CardMutation.Create) {
         val targetId =
             cmd.deckId ?: container.decks.decks().firstOrNull()?.id
-                ?: container.decks.createDeck("My Study Deck")
+                ?: container.decks.createDeck(str(R.string.desk_msg_default_deck))
         if (cmd.type == CardType.CLOZE) {
             val created = container.cards.addCloze(targetId, cmd.front, cmd.back)
-            status.value = "Added ${created.size} cloze card(s)"
+            status.value = str(R.string.desk_msg_added_cloze, created.size)
         } else {
             container.cards.addBasic(targetId, cmd.front, cmd.back)
-            status.value = "Added card"
+            status.value = str(R.string.desk_msg_added_card)
         }
     }
 
@@ -146,16 +153,14 @@ class DeskViewModel(private val container: AppContainer) : ViewModel() {
                     runCatching {
                         context.contentResolver.openInputStream(uri)?.use { stream ->
                             container.apkgImporter.import(stream).getOrThrow()
-                        } ?: error("Unable to read selected file")
+                        } ?: error(str(R.string.desk_msg_import_unreadable))
                     }
                 }
             busy.value = false
             status.value =
                 result.fold(
-                    onSuccess = { r ->
-                        "Imported ${r.cards} card(s) across ${r.decks} deck(s) (${r.images} images)"
-                    },
-                    onFailure = { e -> e.message ?: "Import failed" },
+                    onSuccess = { r -> str(R.string.desk_msg_imported_apkg, r.cards, r.decks, r.images) },
+                    onFailure = { e -> e.message ?: str(R.string.settings_msg_import_failed) },
                 )
         }
     }
@@ -171,14 +176,14 @@ class DeskViewModel(private val container: AppContainer) : ViewModel() {
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(uri)?.use { out ->
                             container.apkgExporter.export(cards, names, out)
-                        } ?: error("Unable to open output stream")
+                        } ?: error(str(R.string.desk_msg_export_stream_error))
                     }
                 }
             busy.value = false
             status.value =
                 result.fold(
-                    onSuccess = { count -> "Exported $count Anki note(s) to .apkg" },
-                    onFailure = { e -> e.message ?: "Export failed" },
+                    onSuccess = { count -> str(R.string.settings_msg_exported_apkg, count) },
+                    onFailure = { e -> e.message ?: str(R.string.settings_msg_export_failed) },
                 )
         }
     }

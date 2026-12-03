@@ -1,0 +1,8 @@
+OccluDeck v1.0.0 — Rilascio Iniziale
+
+- Motore FSRS-5 con curve di ritenzione e mappa di calore a 84 giorni
+- Studio di occlusione manuale e automatica in un tocco (Tutto / Uno)
+- Markdown + LaTeX offline ed export Anki .apkg + backup JSON
+- Snap Notes in schede atomiche, Batch (1-20 pagine) e Richiamo Vocale
+- Widget Glance Home, Condivisione diretta e Scorciatoie App
+- Tema tattile schedario (Sistema / Chiaro / Scuro) e sync opzionale

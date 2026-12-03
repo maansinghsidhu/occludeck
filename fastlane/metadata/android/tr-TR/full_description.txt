@@ -1,0 +1,21 @@
+Çevrimdışı FSRS-5 aralıklı tekrar ve anlık görsel gizleme ile diyagramları, formülleri ve ders notlarını kavrayın — sıfır reklam, sıfır izleme ve zorunlu kayıt yok.
+Ders kitabı şemasının, tahtanın veya ekran görüntüsünün fotoğrafını çekerek etiketleri gizleyin, notları atomik aktif hatırlama kartlarına dönüştürün ve çift yönlü Anki .apkg dışa aktarımı ile JSON yedekleriyle tam kontrolü koruyun.
+Uçak modunda bile kağıt netliğinde odaklanmak isteyen tıp, STEM ve dil öğrencileri için tasarlandı.
+
+ÜCRETSİZ ÖZELLİKLER
+- FSRS-5 Aralıklı Tekrar Motoru: Kalıcılık eğrileri, aralık önizlemeleri ve 84 günlük çalışma ısı haritası sunan bilimsel FSRS zamanlayıcı.
+- Görsel Gizleme Stüdyosu: CameraX ile diyagram çekin veya herhangi bir görseli içe aktarın; akıcı yakınlaştırma ile maskeler çizin, taşıyın, yeniden boyutlandırın ve Tümünü / Birini Gizle modlarıyla çalışın.
+- Markdown, Çevrimdışı LaTeX ve Anki .apkg: Yerel LaTeX matematik desteğiyle zengin kartlar biçimlendirin ve standart .apkg destelerini ya da JSON yedeklerini dilediğiniz zaman aktarın.
+- Yerel Android Süper Güçleri: Ana ekran Glance Widget'ından kartları çevirip puanlayın, ekran görüntülerini doğrudan stüdyoya paylaşın ve Uygulama Kısayolları ile hızlıca açın.
+- Dokunsal Fiş Masası Tasarımı: Sıcak Kaymak Taşı açık mod ve Derin Grafit Mürekkep koyu mod (Sistem / Açık / Koyu), çizgili satırlar, koyu kırmızı maskeler ve dokunsal geri bildirim.
+
+PRO ÖZELLİKLER (%100 CİHAZDA)
+- Tek Dokunuşla Otomatik Diyagram Gizleme: Anatomi, devre ve harita görsellerindeki metin etiketlerini otomatik algılayarak tek dokunuşla maskeler oluşturun.
+- Notlardan Atomik Kartlara (Snap Notes): Defter ve tahtalardaki basılı veya el yazısı metinleri uzun paragraflar yerine odaklı Soru-Cevap ve Boşluk Doldurma kartlarına dönüştürün.
+- Çok Sayfalı Toplu Deste Oluşturucu: 1 ila 20 fotoğraflanmış ders sayfasını arka planda tek seferde işleyin ve yinelenen kartları otomatik yakalayın.
+- Çevrimdışı Sesli Hatırlama Puanlaması: Eller serbest çalışırken yanıtlarınızı sesli söyleyin, yerel ses tanıma ve anlamsal benzerlikle anında puan alın.
+
+GİZLİLİK VE AÇIK KAYNAK SÖZÜ
+- Sıfır reklam, sıfır izleyici, sıfır telemetri ve zorunlu giriş duvarı yok — doğrudan Çalışma Masanıza açılır.
+- Açık kaynak FOSS derlemeleri (F-Droid / IzzyOnDroid / GitHub Releases) internet izni istemez ve Apache-2.0 Tesseract OCR kullanır; verileriniz %100 cihazda kalır.
+- Google Play derlemeleri varsayılan olarak cihaz içi ML Kit ile çevrimdışı yerel depolama kullanır; isteğe bağlı Google/E-posta senkronizasyonu ve hesap silme Ayarlar'dadır.

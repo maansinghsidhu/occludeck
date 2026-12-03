@@ -41,10 +41,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.platform.AccountState
 import io.appfactory.occludeck.platform.AuthProviderKind
 import io.appfactory.occludeck.ui.components.AccountInitialsBadge
@@ -66,7 +68,7 @@ internal fun AccountAndSyncCard(
         return
     }
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("Account & Cloud Sync")
+        SectionLabel(stringResource(R.string.settings_account_cloud_title))
         Spacer(Modifier.height(8.dp))
         when (val acc = state.accountState) {
             AccountState.SignedOut -> SignedOutAccountBody(onOpenAuth = onOpenAuth)
@@ -89,12 +91,11 @@ private fun FossAccountPrivacyCard() {
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            SectionLabel("Offline-Only Privacy (FOSS)")
+            SectionLabel(stringResource(R.string.settings_account_foss_title))
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            "Zero accounts, zero cloud trackers, and zero internet permissions. All decks, occlusion masks, " +
-                "and FSRS logs stay strictly on your device. Use Anki .apkg or JSON backup below anytime.",
+            stringResource(R.string.settings_account_foss_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -104,8 +105,7 @@ private fun FossAccountPrivacyCard() {
 @Composable
 private fun SignedOutAccountBody(onOpenAuth: () -> Unit) {
     Text(
-        "Keep an encrypted-in-transit backup of your study decks, occlusion masks, and FSRS progress — " +
-            "strictly optional, with zero login walls.",
+        stringResource(R.string.settings_account_signed_out_body),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -113,7 +113,11 @@ private fun SignedOutAccountBody(onOpenAuth: () -> Unit) {
     Button(onClick = onOpenAuth, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Icon(Icons.AutoMirrored.Outlined.Login, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Sign In / Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            stringResource(R.string.settings_btn_sign_in_create),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -139,17 +143,17 @@ private fun SignedInAccountBody(
         Button(onClick = onSyncNow, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.CloudSync, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Sync Now")
+            Text(stringResource(R.string.settings_btn_sync_now))
         }
         OutlinedButton(onClick = onRestoreCloud, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Restore")
+            Text(stringResource(R.string.settings_btn_restore))
         }
         OutlinedButton(onClick = onRequestSignOut, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Log Out")
+            Text(stringResource(R.string.settings_btn_log_out))
         }
     }
     Spacer(Modifier.height(6.dp))
@@ -161,7 +165,7 @@ private fun SignedInAccountBody(
     ) {
         Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text("Delete Account")
+        Text(stringResource(R.string.settings_btn_delete_account))
     }
 }
 
@@ -169,9 +173,13 @@ private fun SignedInAccountBody(
 private fun SignedInHeaderRow(account: AccountState.SignedIn, lastSyncedAtMs: Long?) {
     val syncBadgeText =
         when {
-            lastSyncedAtMs != null -> "Synced ${DateUtils.getRelativeTimeSpanString(lastSyncedAtMs)}"
-            account.isPreviewSession -> "Local Preview Session"
-            else -> "Ready to sync"
+            lastSyncedAtMs != null ->
+                stringResource(
+                    R.string.settings_sync_badge_synced,
+                    DateUtils.getRelativeTimeSpanString(lastSyncedAtMs).toString(),
+                )
+            account.isPreviewSession -> stringResource(R.string.settings_sync_badge_preview)
+            else -> stringResource(R.string.settings_sync_badge_ready)
         }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -218,19 +226,24 @@ private fun SignedInHeaderRow(account: AccountState.SignedIn, lastSyncedAtMs: Lo
 internal fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Log out of cloud sync?", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(stringResource(R.string.settings_logout_title), style = MaterialTheme.typography.headlineSmall)
+        },
         text = {
             Text(
-                "All decks, diagrams, and FSRS review logs stay safely on your device. Cloud sync will pause " +
-                    "until you sign back in.",
+                stringResource(R.string.settings_logout_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
-            Button(onClick = onConfirm, modifier = Modifier.heightIn(min = 48.dp)) { Text("Log Out") }
+            Button(onClick = onConfirm, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.settings_btn_log_out))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }
@@ -239,11 +252,12 @@ internal fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Un
 internal fun DeleteAccountStepOneDialog(onDismiss: () -> Unit, onContinue: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete your account?", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(stringResource(R.string.settings_delete_step1_title), style = MaterialTheme.typography.headlineSmall)
+        },
         text = {
             Text(
-                "This will permanently delete your OccluDeck cloud account and any synced cloud backups. " +
-                    "Your local on-device decks will remain untouched.",
+                stringResource(R.string.settings_delete_step1_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -252,10 +266,12 @@ internal fun DeleteAccountStepOneDialog(onDismiss: () -> Unit, onContinue: () ->
                 onClick = onContinue,
                 colors = ButtonDefaults.buttonColors(containerColor = DeckTheme.colors.again),
                 modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text("Continue") }
+            ) { Text(stringResource(R.string.action_continue)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }
@@ -264,11 +280,12 @@ internal fun DeleteAccountStepOneDialog(onDismiss: () -> Unit, onContinue: () ->
 internal fun DeleteAccountStepTwoDialog(busy: Boolean, onDismiss: () -> Unit, onConfirmDelete: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Confirm permanent deletion", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(stringResource(R.string.settings_delete_step2_title), style = MaterialTheme.typography.headlineSmall)
+        },
         text = {
             Text(
-                "Your cloud backup documents and login profile will be erased immediately and cannot be " +
-                    "recovered. Proceed with deletion?",
+                stringResource(R.string.settings_delete_step2_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -278,11 +295,11 @@ internal fun DeleteAccountStepTwoDialog(busy: Boolean, onDismiss: () -> Unit, on
                 enabled = !busy,
                 colors = ButtonDefaults.buttonColors(containerColor = DeckTheme.colors.again),
                 modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text("Delete Permanently") }
+            ) { Text(stringResource(R.string.settings_delete_permanently)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Keep Account")
+                Text(stringResource(R.string.settings_keep_account))
             }
         },
     )
@@ -301,7 +318,9 @@ internal fun ReauthBeforeDeleteDialog(
     val visual = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Verify identity to delete", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(stringResource(R.string.settings_reauth_title), style = MaterialTheme.typography.headlineSmall)
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(prompt.message, style = MaterialTheme.typography.bodyMedium)
@@ -309,7 +328,7 @@ internal fun ReauthBeforeDeleteDialog(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Current password") },
+                        label = { Text(stringResource(R.string.settings_reauth_current_password)) },
                         singleLine = true,
                         visualTransformation = visual,
                         trailingIcon = {
@@ -319,7 +338,14 @@ internal fun ReauthBeforeDeleteDialog(
                             ) {
                                 Icon(
                                     if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                                    contentDescription =
+                                    stringResource(
+                                        if (passwordVisible) {
+                                            R.string.auth_cd_hide_password
+                                        } else {
+                                            R.string.auth_cd_show_password
+                                        },
+                                    ),
                                 )
                             }
                         },
@@ -337,18 +363,18 @@ internal fun ReauthBeforeDeleteDialog(
                     onClick = onConfirmGoogle,
                     enabled = !busy,
                     modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("Verify with Google") }
+                ) { Text(stringResource(R.string.settings_reauth_verify_google)) }
             } else {
                 Button(
                     onClick = { onConfirmPassword(password) },
                     enabled = !busy && password.isNotEmpty(),
                     modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("Verify & Delete") }
+                ) { Text(stringResource(R.string.settings_reauth_verify_delete)) }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )

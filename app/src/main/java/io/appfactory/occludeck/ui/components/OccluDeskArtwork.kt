@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.appfactory.occludeck.R
 import io.appfactory.occludeck.ui.theme.DeckTheme
 import io.appfactory.occludeck.ui.theme.TabularMono
 
@@ -38,11 +40,12 @@ fun OccluDeskHeroIllustration(modifier: Modifier = Modifier) {
     val primary = MaterialTheme.colorScheme.primary
     val outline = MaterialTheme.colorScheme.outlineVariant
     val textMeasurer = rememberTextMeasurer()
+    val heroCd = stringResource(R.string.artwork_hero_cd)
 
     Canvas(
         modifier =
         modifier.semantics {
-            contentDescription = "Layered index cards with a crimson occlusion mask"
+            contentDescription = heroCd
         },
     ) {
         val w = size.width

@@ -1,0 +1,8 @@
+OccluDeck v1.0.0 — İlk Sürüm
+
+- Kalıcılık eğrileri ve 84 günlük ısı haritasıyla FSRS-5 motoru
+- Manuel ve tek dokunuşla otomatik görsel gizleme stüdyosu
+- Markdown + çevrimdışı LaTeX ve Anki .apkg + JSON yedekleme
+- Snap Notes atomik kartlar, Toplu Oluşturucu (1-20 sayfa) ve Sesli Çalışma
+- Glance ana ekran widget'ı, Paylaşım Hedefi ve Uygulama Kısayolları
+- Dokunsal Fiş teması (Sistem / Açık / Koyu) ve isteğe bağlı bulut senkronizasyonu

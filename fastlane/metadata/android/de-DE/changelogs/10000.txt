@@ -1,0 +1,8 @@
+OccluDeck v1.0.0 — Erstveröffentlichung
+
+- FSRS-5 Spaced-Repetition mit Behaltenskurven & 84-Tage-Heatmap
+- Manuelles & Ein-Tipp-Auto-Verdeckungsstudio (Alle / Eine verdecken)
+- Markdown + Offline-LaTeX sowie Anki-.apkg- & JSON-Export
+- Snap Notes zu Atom-Karten, Stapel-Builder (1-20 Seiten) & Sprachabfrage
+- Glance-Startbildschirm-Widget, Share-Ziel & App-Shortcuts
+- Taktiles Karteikarten-Design (System / Hell / Dunkel) & optionale Sync
