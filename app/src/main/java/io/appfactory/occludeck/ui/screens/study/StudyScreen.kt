@@ -166,6 +166,16 @@ private fun StudyActiveArea(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (state.voice.active) {
+                item {
+                    VoiceRecallBar(
+                        voice = state.voice,
+                        onSpeak = { controller.handleVoice(VoiceAction.SpeakQuestion) },
+                        onListen = { controller.handleVoice(VoiceAction.Listen) },
+                        onSubmitText = { controller.handleVoice(VoiceAction.SubmitTranscript(it)) },
+                    )
+                }
+            }
             item(key = "${card.id}_${state.reviewedInSession}") {
                 key(card.id, state.reviewedInSession) {
                     StudyCardHost(
@@ -177,16 +187,6 @@ private fun StudyActiveArea(
                             if (!state.flipped) haptics.reveal()
                             controller.flip()
                         },
-                    )
-                }
-            }
-            if (state.voice.active) {
-                item {
-                    VoiceRecallBar(
-                        voice = state.voice,
-                        onSpeak = { controller.handleVoice(VoiceAction.SpeakQuestion) },
-                        onListen = { controller.handleVoice(VoiceAction.Listen) },
-                        onSubmitText = { controller.handleVoice(VoiceAction.SubmitTranscript(it)) },
                     )
                 }
             }
@@ -309,6 +309,8 @@ private fun StudyCardHost(
                     stringResource(if (card.hideAll) R.string.occlusion_hide_all else R.string.occlusion_hide_one),
                 )
         }
+    val defaultPrompt = stringResource(R.string.card_occlusion_default_prompt)
+    val defaultLabel = stringResource(R.string.card_occlusion_default_label)
     FlipCard(
         flipped = flipped,
         onMidpoint = { haptics.flipMidpoint() },
@@ -329,7 +331,7 @@ private fun StudyCardHost(
                     )
                     Spacer(Modifier.height(10.dp))
                 }
-                RichText(CardFaces.question(card), style = MaterialTheme.typography.headlineSmall)
+                RichText(CardFaces.question(card, defaultPrompt), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(12.dp))
                 Text(
                     stringResource(R.string.study_tap_to_flip),
@@ -346,9 +348,9 @@ private fun StudyCardHost(
                     StudyOcclusionDiagram(bitmap, card.masks, card.activeMask, card.hideAll, true, {})
                     Spacer(Modifier.height(10.dp))
                 }
-                RichText(CardFaces.question(card), style = MaterialTheme.typography.titleMedium)
+                RichText(CardFaces.question(card, defaultPrompt), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(10.dp))
-                RichText(CardFaces.answer(card), style = MaterialTheme.typography.headlineSmall)
+                RichText(CardFaces.answer(card, defaultLabel), style = MaterialTheme.typography.headlineSmall)
             }
         },
     )
@@ -403,25 +405,23 @@ private fun VoiceRecallBar(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        if (!voice.recognizerAvailable) {
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = manualPhrase,
-                    onValueChange = { manualPhrase = it },
-                    label = { Text(stringResource(R.string.study_voice_field_label)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-                Button(
-                    onClick = {
-                        onSubmitText(manualPhrase)
-                        manualPhrase = ""
-                    },
-                    enabled = manualPhrase.isNotBlank(),
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.study_voice_btn_grade)) }
-            }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = manualPhrase,
+                onValueChange = { manualPhrase = it },
+                label = { Text(stringResource(R.string.study_voice_field_label)) },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            Button(
+                onClick = {
+                    onSubmitText(manualPhrase)
+                    manualPhrase = ""
+                },
+                enabled = manualPhrase.isNotBlank(),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.study_voice_btn_grade)) }
         }
     }
 }

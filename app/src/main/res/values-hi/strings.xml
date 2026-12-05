@@ -503,4 +503,7 @@
     <string name="snap_msg_generated">%1$d एटॉमिक कार्ड बने (%2$d डुप्लिकेट चिह्नित)</string>
     <string name="snap_msg_cancelled">बैच रद्द</string>
     <string name="snap_msg_added_cards">डेक में %1$d एटॉमिक कार्ड जोड़े गए</string>
+    <string name="stats_decimal_days_suffix">%1$sदि</string>
+    <string name="card_occlusion_default_prompt">मास्क के नीचे क्या छिपा है?</string>
+    <string name="card_occlusion_default_label">लेबल</string>
 </resources>

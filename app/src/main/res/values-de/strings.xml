@@ -503,4 +503,7 @@
     <string name="snap_msg_generated">%1$d atomare Karte(n) erstellt (%2$d Duplikat markiert)</string>
     <string name="snap_msg_cancelled">Stapel abgebrochen</string>
     <string name="snap_msg_added_cards">%1$d atomare Karte(n) zum Stapel hinzugefügt</string>
+    <string name="stats_decimal_days_suffix">%1$sd</string>
+    <string name="card_occlusion_default_prompt">Was verbirgt sich unter der Abdeckung?</string>
+    <string name="card_occlusion_default_label">Beschriftung</string>
 </resources>

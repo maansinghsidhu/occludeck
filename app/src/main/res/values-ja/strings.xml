@@ -503,4 +503,7 @@
     <string name="snap_msg_generated">%1$d 枚のアトミックカードを生成（重複候補 %2$d 件）</string>
     <string name="snap_msg_cancelled">一括処理をキャンセルしました</string>
     <string name="snap_msg_added_cards">%1$d 枚のアトミックカードをデッキに追加しました</string>
+    <string name="stats_decimal_days_suffix">%1$s日</string>
+    <string name="card_occlusion_default_prompt">マスクの下に隠れているものは？</string>
+    <string name="card_occlusion_default_label">ラベル</string>
 </resources>

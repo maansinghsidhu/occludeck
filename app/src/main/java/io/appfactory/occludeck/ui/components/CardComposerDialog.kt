@@ -10,10 +10,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -30,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.text.ClozeEngine
@@ -54,6 +60,8 @@ fun CardComposerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.imePadding(),
+        properties = DialogProperties(decorFitsSystemWindows = false),
         title = {
             Text(
                 stringResource(if (isEditing) R.string.composer_title_edit else R.string.composer_title_new),
@@ -100,7 +108,7 @@ private fun CardComposerBody(
     onBackChange: (String) -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (!isEditing) {
@@ -132,6 +140,7 @@ private fun CardComposerBody(
                 Text(stringResource(hintRes))
             },
             minLines = 3,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth(),
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -153,6 +162,14 @@ private fun CardComposerBody(
                 )
             },
             minLines = 2,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+            trailingIcon = {
+                if (back.isNotEmpty()) {
+                    IconButton(onClick = { onBackChange("") }) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_remove))
+                    }
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
         )
         if (!clozeValid) {

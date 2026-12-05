@@ -179,6 +179,7 @@ private fun ProBannerCard(onOpenProSettings: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BatchInputCard(
     state: SnapNotesUiState,
@@ -193,27 +194,25 @@ private fun BatchInputCard(
     IndexCard(modifier = Modifier.fillMaxWidth()) {
         SectionLabel(stringResource(R.string.snap_input_section))
         Spacer(Modifier.height(8.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
-                FilledTonalButton(onClick = onCamera, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.snap_btn_snap_page))
-                }
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilledTonalButton(onClick = onCamera, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.snap_btn_snap_page))
             }
-            item {
-                FilledTonalButton(onClick = onPickPages, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.snap_btn_pick_pages))
-                }
+            FilledTonalButton(onClick = onPickPages, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.snap_btn_pick_pages))
             }
-            item {
-                OutlinedButton(onClick = onAddDemo, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.snap_btn_demo_note))
-                }
+            OutlinedButton(onClick = onAddDemo, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.snap_btn_demo_note))
             }
         }
         Spacer(Modifier.height(8.dp))

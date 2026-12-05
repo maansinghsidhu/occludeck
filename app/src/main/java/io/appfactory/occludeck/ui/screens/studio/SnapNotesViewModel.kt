@@ -123,7 +123,7 @@ class SnapNotesViewModel(
             val additions =
                 paths.take(room).map { path ->
                     val pageNum = nextPageId++
-                    NotePageItem(pageNum, str(R.string.snap_msg_page_label, pageNum + 1), path)
+                    NotePageItem(pageNum, str(R.string.snap_msg_page_label, pageNum), path)
                 }
             cur.copy(
                 pages = cur.pages + additions,

@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -172,7 +173,12 @@ fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null) {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route.orEmpty()
     val showChrome = TopTab.entries.any { currentRoute.startsWith(it.route) }
-    val showMessage: (String) -> Unit = { msg -> coroutineScope.launch { snackbarHostState.showSnackbar(msg) } }
+    val showMessage: (String) -> Unit = { msg ->
+        coroutineScope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(msg)
+        }
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val wideLayout = maxWidth >= 600.dp
@@ -207,7 +213,18 @@ private fun DeckBottomBar(currentRoute: String, navController: NavHostController
                 selected = currentRoute.startsWith(tab.route),
                 onClick = { navController.navigateSingleTop(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = label) },
-                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.5.sp,
+                            letterSpacing = (-0.3).sp,
+                        ),
+                        softWrap = false,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
         }
     }
@@ -225,7 +242,18 @@ private fun DeckNavRail(currentRoute: String, navController: NavHostController) 
                 selected = currentRoute.startsWith(tab.route),
                 onClick = { navController.navigateSingleTop(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = label) },
-                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.5.sp,
+                            letterSpacing = (-0.3).sp,
+                        ),
+                        softWrap = false,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
         }
     }

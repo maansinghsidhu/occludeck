@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileDownload
@@ -254,6 +256,14 @@ private fun DeckSearchAndFilters(
             onValueChange = onQueryChange,
             label = { Text(stringResource(R.string.deck_detail_search_label)) },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_remove))
+                    }
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
         )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -341,8 +351,10 @@ private fun CardBrowserItem(card: Card, onEdit: () -> Unit, onToggleHideAll: () 
                 }
             }
         }
-        RichText(CardFaces.question(card), style = MaterialTheme.typography.bodyMedium)
-        val answer = CardFaces.answer(card)
+        val defaultPrompt = stringResource(R.string.card_occlusion_default_prompt)
+        val defaultLabel = stringResource(R.string.card_occlusion_default_label)
+        RichText(CardFaces.question(card, defaultPrompt), style = MaterialTheme.typography.bodyMedium)
+        val answer = CardFaces.answer(card, defaultLabel)
         if (answer.isNotBlank()) {
             Spacer(Modifier.height(4.dp))
             RichText(

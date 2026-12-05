@@ -78,7 +78,7 @@
     <string name="desk_tool_occlude_diagram">إخفاء مخطط</string>
     <string name="desk_tool_snap_notes">تصوير ملاحظات</string>
     <string name="desk_tool_new_card">بطاقة جديدة</string>
-    <string name="desk_tool_import_apkg">استيراد .apkg</string>
+    <string name="desk_tool_import_apkg">استيراد &#x2066;.apkg&#x2069;</string>
     <string name="desk_section_card_decks">رزم البطاقات</string>
     <string name="desk_btn_new_deck">رزمة جديدة</string>
     <string name="desk_card_cd">رزمة %1$s، %2$d مستحقة، %3$d جديدة</string>
@@ -99,7 +99,7 @@
     <string name="deck_detail_empty_body">أضف بطاقة أساسية/فراغ أو أنشئ رزمة إخفاء صور من مخطط.</string>
     <string name="deck_detail_cd_back">العودة إلى المكتب</string>
     <string name="deck_detail_card_count">%1$d بطاقة</string>
-    <string name="deck_detail_cd_export">تصدير .apkg</string>
+    <string name="deck_detail_cd_export">تصدير &#x2066;.apkg&#x2069;</string>
     <string name="deck_detail_btn_study">دراسة هذه الرزمة</string>
     <string name="deck_detail_search_label">ابحث في البطاقات أو التسميات</string>
     <string name="deck_detail_filter_all">الكل</string>
@@ -329,8 +329,8 @@
     <string name="settings_hide_all_subtitle">إخفاء التسميات المجاورة إضافة إلى الهدف النشط</string>
     <string name="settings_data_privacy_title">البيانات والخصوصية</string>
     <string name="settings_data_privacy_body">صدّر مكتبتك الكاملة (بما في ذلك أقنعة الإخفاء والصور) بصيغة Anki .apkg القياسية أو JSON في أي وقت.</string>
-    <string name="settings_btn_export_apkg">تصدير .apkg</string>
-    <string name="settings_btn_import_apkg">استيراد .apkg</string>
+    <string name="settings_btn_export_apkg">تصدير &#x2066;.apkg&#x2069;</string>
+    <string name="settings_btn_import_apkg">استيراد &#x2066;.apkg&#x2069;</string>
     <string name="settings_btn_export_json">تصدير JSON</string>
     <string name="settings_btn_clear_cache">مسح ذاكرة التخزين</string>
     <string name="settings_btn_privacy_policy">سياسة الخصوصية</string>
@@ -503,4 +503,7 @@
     <string name="snap_msg_generated">تم توليد %1$d بطاقة ذرية (%2$d تكرار محتمل)</string>
     <string name="snap_msg_cancelled">تم إلغاء الدفعة</string>
     <string name="snap_msg_added_cards">تمت إضافة %1$d بطاقة ذرية إلى الرزمة</string>
+    <string name="stats_decimal_days_suffix">%1$sي</string>
+    <string name="card_occlusion_default_prompt">ما المخفي تحت القناع؟</string>
+    <string name="card_occlusion_default_label">تسمية</string>
 </resources>
