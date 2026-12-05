@@ -72,9 +72,12 @@ if [ "${MAESTRO_EXIT}" -eq 0 ]; then
 
     adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
 
-    # Dump UI hierarchy and tap the localized Settings tab reliably (works in both LTR and Arabic RTL)
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-    TAP_COORDS=$(adb exec-out cat /sdcard/ui.xml | python3 - "${LOCALE}" <<'PY' || true
+    # Dump UI hierarchy with retries and tap the localized Settings tab reliably (works in both LTR and Arabic RTL)
+    TAP_COORDS=""
+    for _ in 1 2 3; do
+      adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1 || true
+      if adb shell uiautomator dump --compressed /sdcard/ui.xml >/dev/null 2>&1; then
+        TAP_COORDS=$(adb exec-out cat /sdcard/ui.xml | python3 - "${LOCALE}" <<'PY' || true
 import re, sys, xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -105,13 +108,25 @@ if best:
     print(f"{best[0]} {best[1]}")
 PY
 )
+        if [ -n "${TAP_COORDS}" ]; then
+          break
+        fi
+      fi
+      sleep 1
+    done
+    if [ -z "${TAP_COORDS}" ]; then
+      # Fallback for Pixel 6 1080x2400 4-tab NavigationBar when uiautomator dump cannot reach idle
+      if [ "${LOCALE}" = "ar" ]; then
+        TAP_COORDS="135 2270"
+      else
+        TAP_COORDS="945 2270"
+      fi
+    fi
     if [ -n "${TAP_COORDS}" ]; then
       read -r TX TY <<< "${TAP_COORDS}"
       adb shell input tap "${TX}" "${TY}"
       sleep 2
       adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
-    else
-      echo "WARN: Could not locate Settings tab for ${LOCALE}; skipping secondary screen."
     fi
 
     if adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: FATAL"; then
