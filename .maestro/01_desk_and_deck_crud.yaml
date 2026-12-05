@@ -1,0 +1,137 @@
+appId: io.appfactory.occludeck
+---
+# Flow 1: Desk launch, Deck CRUD, Card Composer (Basic + Cloze), Deck Detail search/filter/edit/delete
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Welcome to OccluDeck"
+    timeout: 15000
+
+- assertVisible: "TODAY'S DESK QUEUE"
+- takeScreenshot: maestro-artifacts/buttons/01_desk_launch
+
+# Create a new deck
+- tapOn: "New Deck"
+- assertVisible: "New Index Deck"
+- tapOn: "Deck name"
+- inputText: "Neurology"
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: "Neurology"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/02_desk_new_deck_created
+
+# Create a Basic card with Markdown/LaTeX format chips
+- tapOn: "New Card"
+- assertVisible: "New Index Card"
+- tapOn: ".*bold.*"
+- tapOn: ".*highlight.*"
+- tapOn: "Front prompt.*"
+- inputText: " Synapse"
+- tapOn: "Back answer"
+- inputText: "Signal junction"
+- assertVisible: "LIVE CARD PREVIEW"
+- takeScreenshot: maestro-artifacts/buttons/03_desk_new_basic_card_preview
+- tapOn: "Save Card"
+- extendedWaitUntil:
+    visible: "Added card"
+    timeout: 5000
+
+# Create a Cloze card
+- tapOn: "New Card"
+- tapOn: "Cloze"
+- tapOn: ".*c1::.*"
+- tapOn: "Cloze text.*"
+- inputText: " carries oxygenated blood"
+- tapOn: "Save Card"
+- extendedWaitUntil:
+    visible: "Added 1 cloze card.*"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/04_desk_new_cloze_saved
+
+# Rename Neurology deck via overflow menu
+- scrollUntilVisible:
+    element: "Neurology"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    text: "Deck options"
+    rightOf: "Neurology"
+- tapOn: "Rename"
+- assertVisible: "Rename Deck"
+- tapOn: "Deck name"
+- eraseText: 15
+- inputText: "Neuro Anatomy"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Neuro Anatomy"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/05_desk_deck_renamed
+
+# Open Deck Detail
+- tapOn: "Neuro Anatomy"
+- extendedWaitUntil:
+    visible: "Study This Deck"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/06_deck_detail_opened
+
+# Add a card inside Deck Detail
+- tapOn: "Card"
+- assertVisible: "New Index Card"
+- tapOn: "Front prompt.*"
+- inputText: "Axon"
+- tapOn: "Back answer"
+- inputText: "Signal fiber"
+- tapOn: "Save Card"
+- extendedWaitUntil:
+    visible: "Axon"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/07_deck_detail_card_added
+
+# Search & Filter chips
+- tapOn: "Search cards or labels"
+- inputText: "Axon"
+- hideKeyboard
+- tapOn: "Basic"
+- assertVisible: "Axon"
+- takeScreenshot: maestro-artifacts/buttons/08_deck_detail_search_filter
+- tapOn: "All"
+- tapOn: "Search cards or labels"
+- eraseText: 6
+- hideKeyboard
+
+# Edit card inside Deck Detail
+- tapOn: "Edit card"
+- assertVisible: "Edit Index Card"
+- tapOn: "Back answer"
+- eraseText: 15
+- inputText: "Long nerve fiber"
+- tapOn: "Update"
+- extendedWaitUntil:
+    visible: "Long nerve fiber"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/09_deck_detail_card_edited
+
+# Delete card inside Deck Detail
+- tapOn: "Delete card"
+- extendedWaitUntil:
+    visible: "No matching cards"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/10_deck_detail_card_deleted
+
+# Back to Desk & Delete deck
+- tapOn: "Back to desk"
+- extendedWaitUntil:
+    visible: "Neuro Anatomy"
+    timeout: 5000
+- tapOn:
+    text: "Deck options"
+    rightOf: "Neuro Anatomy"
+- tapOn: "Delete"
+- assertVisible: "Delete \"Neuro Anatomy\"?"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    notVisible: "Neuro Anatomy"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/11_desk_deck_deleted

@@ -503,4 +503,7 @@
     <string name="snap_msg_generated">Se generaron %1$d tarjeta(s) atómica(s) (%2$d posible duplicado)</string>
     <string name="snap_msg_cancelled">Lote cancelado</string>
     <string name="snap_msg_added_cards">Se añadieron %1$d tarjeta(s) atómica(s) al mazo</string>
+    <string name="stats_decimal_days_suffix">%1$sd</string>
+    <string name="card_occlusion_default_prompt">¿Qué hay oculto bajo la máscara?</string>
+    <string name="card_occlusion_default_label">Etiqueta</string>
 </resources>

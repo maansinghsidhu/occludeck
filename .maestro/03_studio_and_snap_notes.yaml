@@ -1,0 +1,112 @@
+appId: io.appfactory.occludeck
+---
+# Flow 3: Image Occlusion Studio (Demo, Pro Gate -> Plans -> Pro Unlock -> Auto-Occlude, Toolbar, Save), Snap Notes, Pro Voice Recall
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Welcome to OccluDeck"
+    timeout: 15000
+
+- tapOn: "Occlude Diagram"
+- extendedWaitUntil:
+    visible: "Image Occlusion Studio"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/19_studio_empty
+
+# Load Heart anatomy demo diagram
+- tapOn: "Demo: Heart anatomy"
+- extendedWaitUntil:
+    visible: "Draw Box"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/20_studio_demo_loaded
+
+# Tap Auto-Occlude (Pro) on Free tier -> View Pro Plans -> Unlock Pro Preview
+- tapOn: "Auto-Occlude (Pro)"
+- assertVisible: "One-Tap Auto-Occlusion (Pro)"
+- takeScreenshot: maestro-artifacts/buttons/21_studio_pro_dialog
+- tapOn: "View Pro Plans"
+- extendedWaitUntil:
+    visible: "OccluDeck Plans & Pro"
+    timeout: 5000
+- scrollUntilVisible:
+    element: "Preview Pro Features"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Preview Pro Features"
+- assertVisible: "Try Pro Preview"
+- tapOn: "Try Pro Preview"
+- scrollUntilVisible:
+    element: "PRO ACTIVE"
+    direction: UP
+    centerElement: true
+- assertVisible: "PRO ACTIVE"
+- takeScreenshot: maestro-artifacts/buttons/22_plans_pro_activated
+
+# Back to Studio and run real Auto-Occlude
+- tapOn: "Back to settings"
+- extendedWaitUntil:
+    visible: "Auto-Occlude"
+    timeout: 5000
+- tapOn: "Auto-Occlude"
+- extendedWaitUntil:
+    visible: "Clear All"
+    timeout: 20000
+- takeScreenshot: maestro-artifacts/buttons/23_studio_auto_occluded
+
+# Exercise Studio toolbar toggles
+- tapOn: "Pinch Zoom"
+- tapOn: "Draw Box"
+- tapOn: "Hide One"
+- assertVisible: "Hide All"
+- takeScreenshot: maestro-artifacts/buttons/24_studio_toolbar_toggled
+
+# Save generated occlusion cards
+- scrollUntilVisible:
+    element: "Save Occlusion Set"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Save [1-9].*"
+- extendedWaitUntil:
+    visible: "Today's Desk Queue"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/25_studio_saved_to_desk
+
+# Open Snap Notes (Pro unlocked) -> Demo Note -> Generate Atomic Cards -> Save
+- tapOn: "Snap Notes"
+- extendedWaitUntil:
+    visible: "Snap Notes & Batch Builder"
+    timeout: 5000
+- tapOn: "Demo Note"
+- extendedWaitUntil:
+    visible: "Demo Lecture Page"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/26_snap_notes_demo_page
+- tapOn: "Generate Atomic Cards"
+- extendedWaitUntil:
+    visible: ".*ATOMIC CARD"
+    timeout: 20000
+- takeScreenshot: maestro-artifacts/buttons/27_snap_notes_generated
+- tapOn: "Add [1-9].*"
+- extendedWaitUntil:
+    visible: "Today's Desk Queue"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/28_snap_notes_saved
+
+# Verify Pro Voice Recall in Study Screen
+- tapOn: "Study"
+- extendedWaitUntil:
+    visible: "Voice"
+    timeout: 5000
+- tapOn: "Voice"
+- extendedWaitUntil:
+    visible: "Voice-Recall Grading (Pro)"
+    timeout: 5000
+- tapOn: "Type spoken answer"
+- inputText: "FSRS"
+- hideKeyboard
+- tapOn: "Grade"
+- extendedWaitUntil:
+    visible: "Suggested grade:.*"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/29_study_voice_recall_graded

@@ -341,8 +341,10 @@ private fun CardBrowserItem(card: Card, onEdit: () -> Unit, onToggleHideAll: () 
                 }
             }
         }
-        RichText(CardFaces.question(card), style = MaterialTheme.typography.bodyMedium)
-        val answer = CardFaces.answer(card)
+        val defaultPrompt = stringResource(R.string.card_occlusion_default_prompt)
+        val defaultLabel = stringResource(R.string.card_occlusion_default_label)
+        RichText(CardFaces.question(card, defaultPrompt), style = MaterialTheme.typography.bodyMedium)
+        val answer = CardFaces.answer(card, defaultLabel)
         if (answer.isNotBlank()) {
             Spacer(Modifier.height(4.dp))
             RichText(

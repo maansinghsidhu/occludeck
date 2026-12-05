@@ -31,6 +31,7 @@ import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.VisionMode
 import io.appfactory.occludeck.platform.VoiceIO
 import io.appfactory.occludeck.ui.components.InteractiveOcclusionEditorCanvas
+import io.appfactory.occludeck.ui.screens.studio.SnapNotesViewModel
 import io.appfactory.occludeck.ui.screens.study.StudyScreen
 import io.appfactory.occludeck.ui.screens.study.StudyUiState
 import io.appfactory.occludeck.ui.screens.study.StudyViewModel
@@ -352,6 +353,13 @@ class Wave2RegressionTest {
         waitForText("Desk cleared!")
         assertFalse(viewModel.state.value.flipped)
         composeRule.onNodeWithText("Solo Secret Answer").assertDoesNotExist()
+    }
+
+    @Test
+    fun snapNotesViewModel_firstAddedPageIsLabeledPageOne() {
+        val vm = SnapNotesViewModel(container)
+        vm.addImagePaths(listOf("/tmp/page_a.png", "/tmp/page_b.png"))
+        assertEquals(listOf("Page 1", "Page 2"), vm.state.value.pages.map { it.label })
     }
 
     @Test

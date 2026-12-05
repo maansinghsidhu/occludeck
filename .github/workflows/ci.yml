@@ -32,8 +32,8 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Fast-fail static analysis, compile & unit tests
-        run: ./gradlew spotlessCheck detekt lintFossDebug compileFossDebugKotlin testFossDebugUnitTest --no-daemon
+      - name: Fast-fail static analysis, compile & unit tests (FOSS + Play)
+        run: ./gradlew spotlessCheck detekt lintFossDebug testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
 
   release-and-maestro:
     name: Stage 2 - Dual-Flavor R8 Release & KVM Maestro E2E
@@ -62,6 +62,41 @@ jobs:
       - name: Build Dual-Flavor Release APKs (R8 Check) & FossDebug APK
         run: ./gradlew assembleFossRelease assemblePlayRelease assembleFossDebug --no-daemon
 
+      - name: Verify FOSS APK Binary Purity
+        run: |
+          FOSS_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          echo "Checking FOSS APK: ${FOSS_APK}"
+          test -n "${FOSS_APK}"
+          AAPT2=$(find "${ANDROID_HOME}/build-tools" -name "aapt2" | sort -V | tail -n 1)
+          echo "Using aapt2: ${AAPT2}"
+          PERMS=$("${AAPT2}" dump permissions "${FOSS_APK}")
+          echo "${PERMS}"
+          if echo "${PERMS}" | grep -q "android.permission.INTERNET"; then
+            echo "ERROR: FOSS APK must not declare android.permission.INTERNET"
+            exit 1
+          fi
+          python3 - <<'PY' "${FOSS_APK}"
+          import sys, zipfile
+          apk = sys.argv[1]
+          forbidden = [
+              b"com/google/firebase",
+              b"com/google/android/gms",
+              b"com/google/mlkit",
+              b"com/android/billingclient",
+              b"com/google/android/play/core",
+          ]
+          with zipfile.ZipFile(apk) as zf:
+              dex_names = [n for n in zf.namelist() if n.endswith(".dex")]
+              print("DEX entries:", dex_names)
+              for name in dex_names:
+                  data = zf.read(name)
+                  for needle in forbidden:
+                      if needle in data:
+                          print(f"ERROR: Forbidden GMS/Firebase/Play reference {needle!r} found in {name}")
+                          sys.exit(1)
+          print("FOSS APK binary purity verified: zero GMS/Firebase/MLKit/Billing/INTERNET.")
+          PY
+
       - name: Enable KVM hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -72,7 +107,10 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/share/swift /opt/ghc
 
-      - name: Run KVM Android Emulator & Maestro Flows
+      - name: Install Pillow for Contact Sheets
+        run: python3 -m pip install --quiet pillow
+
+      - name: Run KVM Android Emulator, Maestro Flows & 13-Locale Sweep
         id: maestro
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -111,10 +149,10 @@ jobs:
 
           gh pr comment "${{ github.event.pull_request.number }}" --body "$(cat <<EOF
           ### ${STATUS_EMOJI} 2-Stage KVM + Maestro CI Summary
-          - **Stage 1 (`compile-check`)**: ✅ Passed (`spotlessCheck`, `detekt`, `compileFossDebugKotlin`, `testFossDebugUnitTest`)
-          - **Dual-Flavor R8 Release APKs**: FOSS (`${FOSS_SIZE}`) | Play (`${PLAY_SIZE}`)
-          - **Stage 2 (`Maestro E2E` on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
-          - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (Maestro screenshots, screenrecord MP4, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+          - **Stage 1 (\`compile-check\`)**: ✅ Passed (\`spotlessCheck\`, \`detekt\`, \`lintFossDebug\`, \`testFossDebugUnitTest\`, \`testPlayDebugUnitTest\`)
+          - **Dual-Flavor R8 Release APKs**: FOSS (\`${FOSS_SIZE}\`, purity verified) | Play (\`${PLAY_SIZE}\`)
+          - **Stage 2 (\`Maestro E2E\` + 13-Locale Sweep on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
+          - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (Maestro button screenshots, 13-language screenshots, contact sheets, screenrecord MP4, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
           EOF
           )"
 

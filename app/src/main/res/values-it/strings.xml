@@ -333,7 +333,7 @@
     <string name="settings_btn_import_apkg">Importa .apkg</string>
     <string name="settings_btn_export_json">Esporta JSON</string>
     <string name="settings_btn_clear_cache">Svuota cache</string>
-    <string name="settings_btn_privacy_policy">Privacy Policy</string>
+    <string name="settings_btn_privacy_policy">Informativa sulla privacy</string>
     <string name="settings_btn_terms">Termini di servizio</string>
     <string name="settings_about_title">Info e supporto</string>
     <string name="settings_vision_ocr">OCR Visione: %1$s</string>
@@ -503,4 +503,7 @@
     <string name="snap_msg_generated">Generate %1$d scheda/e atomica/he (%2$d duplicato rilevato)</string>
     <string name="snap_msg_cancelled">Batch annullato</string>
     <string name="snap_msg_added_cards">Aggiunta/e %1$d scheda/e atomica/he al mazzo</string>
+    <string name="stats_decimal_days_suffix">%1$sg</string>
+    <string name="card_occlusion_default_prompt">Cosa si nasconde sotto la maschera?</string>
+    <string name="card_occlusion_default_label">Etichetta</string>
 </resources>

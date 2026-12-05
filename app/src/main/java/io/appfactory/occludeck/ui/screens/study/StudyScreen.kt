@@ -309,6 +309,8 @@ private fun StudyCardHost(
                     stringResource(if (card.hideAll) R.string.occlusion_hide_all else R.string.occlusion_hide_one),
                 )
         }
+    val defaultPrompt = stringResource(R.string.card_occlusion_default_prompt)
+    val defaultLabel = stringResource(R.string.card_occlusion_default_label)
     FlipCard(
         flipped = flipped,
         onMidpoint = { haptics.flipMidpoint() },
@@ -329,7 +331,7 @@ private fun StudyCardHost(
                     )
                     Spacer(Modifier.height(10.dp))
                 }
-                RichText(CardFaces.question(card), style = MaterialTheme.typography.headlineSmall)
+                RichText(CardFaces.question(card, defaultPrompt), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(12.dp))
                 Text(
                     stringResource(R.string.study_tap_to_flip),
@@ -346,9 +348,9 @@ private fun StudyCardHost(
                     StudyOcclusionDiagram(bitmap, card.masks, card.activeMask, card.hideAll, true, {})
                     Spacer(Modifier.height(10.dp))
                 }
-                RichText(CardFaces.question(card), style = MaterialTheme.typography.titleMedium)
+                RichText(CardFaces.question(card, defaultPrompt), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(10.dp))
-                RichText(CardFaces.answer(card), style = MaterialTheme.typography.headlineSmall)
+                RichText(CardFaces.answer(card, defaultLabel), style = MaterialTheme.typography.headlineSmall)
             }
         },
     )

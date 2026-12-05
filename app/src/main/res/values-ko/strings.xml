@@ -503,4 +503,7 @@
     <string name="snap_msg_generated">핵심 카드 %1$d장 생성됨 (중복 의심 %2$d건)</string>
     <string name="snap_msg_cancelled">일괄 처리 취소됨</string>
     <string name="snap_msg_added_cards">핵심 카드 %1$d장을 덱에 추가했습니다</string>
+    <string name="stats_decimal_days_suffix">%1$s일</string>
+    <string name="card_occlusion_default_prompt">마스크 아래에 가려진 것은 무엇인가요?</string>
+    <string name="card_occlusion_default_label">라벨</string>
 </resources>
