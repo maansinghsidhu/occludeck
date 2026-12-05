@@ -249,7 +249,8 @@ class SnapNotesViewModel(
             try {
                 val added =
                     withContext(Dispatchers.IO) {
-                        val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(str(R.string.snap_default_deck))
+                        val defaultDeckName = str(R.string.snap_default_deck)
+                        val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(defaultDeckName)
                         addDraftsToDeck(deckId, chosen, container.cards)
                     }
                 _state.update {

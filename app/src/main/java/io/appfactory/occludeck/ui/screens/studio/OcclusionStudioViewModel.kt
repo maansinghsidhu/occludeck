@@ -241,7 +241,8 @@ class OcclusionStudioViewModel(
             try {
                 val created =
                     withContext(Dispatchers.IO) {
-                        val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(str(R.string.studio_default_deck))
+                        val defaultDeckName = str(R.string.studio_default_deck)
+                        val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(defaultDeckName)
                         container.cards.addOcclusion(
                             deckId = deckId,
                             imagePath = path,
