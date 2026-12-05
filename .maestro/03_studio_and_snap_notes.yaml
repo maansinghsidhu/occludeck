@@ -61,9 +61,12 @@ appId: io.appfactory.occludeck
 - assertVisible: "Hide All"
 - takeScreenshot: maestro-artifacts/buttons/24_studio_toolbar_toggled
 
-# Save generated occlusion cards
+# Save generated occlusion cards (swipe below the canvas so the editor doesn't consume the drag)
+- swipe:
+    start: "50%, 66%"
+    end: "50%, 15%"
 - scrollUntilVisible:
-    element: "Save Occlusion Set"
+    element: "Save [1-9].*"
     direction: DOWN
     centerElement: true
 - tapOn: "Save [1-9].*"

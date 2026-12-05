@@ -166,6 +166,16 @@ private fun StudyActiveArea(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (state.voice.active) {
+                item {
+                    VoiceRecallBar(
+                        voice = state.voice,
+                        onSpeak = { controller.handleVoice(VoiceAction.SpeakQuestion) },
+                        onListen = { controller.handleVoice(VoiceAction.Listen) },
+                        onSubmitText = { controller.handleVoice(VoiceAction.SubmitTranscript(it)) },
+                    )
+                }
+            }
             item(key = "${card.id}_${state.reviewedInSession}") {
                 key(card.id, state.reviewedInSession) {
                     StudyCardHost(
@@ -177,16 +187,6 @@ private fun StudyActiveArea(
                             if (!state.flipped) haptics.reveal()
                             controller.flip()
                         },
-                    )
-                }
-            }
-            if (state.voice.active) {
-                item {
-                    VoiceRecallBar(
-                        voice = state.voice,
-                        onSpeak = { controller.handleVoice(VoiceAction.SpeakQuestion) },
-                        onListen = { controller.handleVoice(VoiceAction.Listen) },
-                        onSubmitText = { controller.handleVoice(VoiceAction.SubmitTranscript(it)) },
                     )
                 }
             }
@@ -405,25 +405,23 @@ private fun VoiceRecallBar(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        if (!voice.recognizerAvailable) {
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = manualPhrase,
-                    onValueChange = { manualPhrase = it },
-                    label = { Text(stringResource(R.string.study_voice_field_label)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-                Button(
-                    onClick = {
-                        onSubmitText(manualPhrase)
-                        manualPhrase = ""
-                    },
-                    enabled = manualPhrase.isNotBlank(),
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.study_voice_btn_grade)) }
-            }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = manualPhrase,
+                onValueChange = { manualPhrase = it },
+                label = { Text(stringResource(R.string.study_voice_field_label)) },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            Button(
+                onClick = {
+                    onSubmitText(manualPhrase)
+                    manualPhrase = ""
+                },
+                enabled = manualPhrase.isNotBlank(),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.study_voice_btn_grade)) }
         }
     }
 }

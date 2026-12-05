@@ -31,6 +31,7 @@ appId: io.appfactory.occludeck
 - inputText: " Synapse"
 - tapOn: "Back answer"
 - inputText: "Signal junction"
+- hideKeyboard
 - assertVisible: "LIVE CARD PREVIEW"
 - takeScreenshot: maestro-artifacts/buttons/03_desk_new_basic_card_preview
 - tapOn: "Save Card"
@@ -44,6 +45,7 @@ appId: io.appfactory.occludeck
 - tapOn: ".*c1::.*"
 - tapOn: "Cloze text.*"
 - inputText: " carries oxygenated blood"
+- hideKeyboard
 - tapOn: "Save Card"
 - extendedWaitUntil:
     visible: "Added 1 cloze card.*"
@@ -83,6 +85,7 @@ appId: io.appfactory.occludeck
 - inputText: "Axon"
 - tapOn: "Back answer"
 - inputText: "Signal fiber"
+- hideKeyboard
 - tapOn: "Save Card"
 - extendedWaitUntil:
     visible: "Axon"
@@ -107,6 +110,7 @@ appId: io.appfactory.occludeck
 - tapOn: "Back answer"
 - eraseText: 15
 - inputText: "Long nerve fiber"
+- hideKeyboard
 - tapOn: "Update"
 - extendedWaitUntil:
     visible: "Long nerve fiber"

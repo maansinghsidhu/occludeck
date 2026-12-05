@@ -30,6 +30,7 @@ appId: io.appfactory.occludeck
 - inputText: "Mitochondria role"
 - tapOn: "Back answer"
 - inputText: "ATP synthesis"
+- hideKeyboard
 - tapOn: "Save Card"
 - extendedWaitUntil:
     visible: "Mitochondria role"
