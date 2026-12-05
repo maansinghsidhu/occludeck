@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.occludeck.BuildConfig
 import io.appfactory.occludeck.R
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.ui.components.IndexCard
@@ -153,7 +154,7 @@ fun SubscriptionScreen(
         item { Spacer(Modifier.height(16.dp)) }
     }
 
-    if (showPreviewPrompt) {
+    if (BuildConfig.DEBUG && showPreviewPrompt) {
         ProPreviewOfferDialog(
             plan = selectedPlan,
             supportsCloudAuth = state.supportsCloudAuth,
@@ -374,69 +375,15 @@ private fun SubscriptionActionsCard(
     val selectedTitle = stringResource(selectedPlan.titleRes)
     IndexCard(ruled = false, modifier = Modifier.fillMaxWidth()) {
         if (state.supportsCloudAuth) {
-            Button(
-                onClick = onUpgradeClick,
-                enabled = !state.busy,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-            ) {
-                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    if (state.tier == AppTier.PRO) {
-                        stringResource(R.string.plans_btn_pro_active, selectedTitle)
-                    } else {
-                        stringResource(R.string.plans_btn_continue_with, selectedTitle)
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(
-                    onClick = onRestore,
-                    enabled = !state.busy,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.plans_btn_restore))
-                }
-                OutlinedButton(
-                    onClick = onManagePlaySubscription,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.plans_btn_manage))
-                }
-            }
-        } else {
-            Text(stringResource(R.string.plans_foss_notice_title), style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                stringResource(R.string.plans_foss_notice_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            PlaySubscriptionActionSection(
+                state = state,
+                selectedTitle = selectedTitle,
+                onUpgradeClick = onUpgradeClick,
+                onRestore = onRestore,
+                onManagePlaySubscription = onManagePlaySubscription,
             )
-            Spacer(Modifier.height(10.dp))
-            Button(onClick = onUpgradeClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(
-                        if (state.tier == AppTier.PRO) {
-                            R.string.plans_btn_pro_preview_active
-                        } else {
-                            R.string.plans_btn_preview_pro
-                        },
-                    ),
-                )
-            }
+        } else {
+            FossSubscriptionActionSection(tier = state.tier, onUpgradeClick = onUpgradeClick)
         }
         Spacer(Modifier.height(6.dp))
         FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -446,6 +393,87 @@ private fun SubscriptionActionsCard(
             TextButton(onClick = onOpenPrivacy, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.settings_btn_privacy_policy))
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlaySubscriptionActionSection(
+    state: SettingsUiState,
+    selectedTitle: String,
+    onUpgradeClick: () -> Unit,
+    onRestore: () -> Unit,
+    onManagePlaySubscription: () -> Unit,
+) {
+    if (BuildConfig.DEBUG || state.billingLive) {
+        Button(
+            onClick = onUpgradeClick,
+            enabled = !state.busy,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+        ) {
+            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                if (state.tier == AppTier.PRO) {
+                    stringResource(R.string.plans_btn_pro_active, selectedTitle)
+                } else {
+                    stringResource(R.string.plans_btn_continue_with, selectedTitle)
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(
+            onClick = onRestore,
+            enabled = !state.busy,
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.plans_btn_restore))
+        }
+        OutlinedButton(
+            onClick = onManagePlaySubscription,
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.plans_btn_manage))
+        }
+    }
+}
+
+@Composable
+private fun FossSubscriptionActionSection(tier: AppTier, onUpgradeClick: () -> Unit) {
+    Text(stringResource(R.string.plans_foss_notice_title), style = MaterialTheme.typography.titleSmall)
+    Spacer(Modifier.height(4.dp))
+    Text(
+        stringResource(R.string.plans_foss_notice_body),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (BuildConfig.DEBUG) {
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = onUpgradeClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                stringResource(
+                    if (tier == AppTier.PRO) {
+                        R.string.plans_btn_pro_preview_active
+                    } else {
+                        R.string.plans_btn_preview_pro
+                    },
+                ),
+            )
         }
     }
 }

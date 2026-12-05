@@ -175,7 +175,7 @@ fun SettingsScreen(
                 onOpenLicenses = { legalDoc = LegalDocKind.LICENSES },
             )
         }
-        if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "foss") {
+        if (BuildConfig.DEBUG) {
             item {
                 DeveloperPreviewSection(
                     expanded = developerExpanded,
