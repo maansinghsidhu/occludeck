@@ -375,10 +375,10 @@
     <string name="legal_privacy_s2_title">2. On-Device Camera, OCR &amp; Voice</string>
     <string name="legal_privacy_s2_body">Diagram text detection and speech-recall grading run locally on your device. Camera photos stay in app-private storage and are never uploaded automatically.</string>
     <string name="legal_privacy_s3_title">3. Optional Cloud Account &amp; Sync</string>
-    <string name="legal_privacy_s3_body_play">Sign-In (Google or Email/Password) is strictly optional. When you tap Sync Now, only your deck snapshot and app preferences are stored in OccluDeck\'s isolated cloud database under your user ID.</string>
+    <string name="legal_privacy_s3_body_play">Sign-In (Google or Email/Password) is strictly optional. When you tap Sync Now, only your deck snapshot and app preferences (protected in transit via TLS and encrypted at rest by Google Cloud Firestore) are stored in OccluDeck\'s isolated cloud database (occludeck) under your user ID. The Play edition uses Firebase Authentication and Cloud Firestore only (no Firebase Crashlytics, Analytics, or Remote Config).</string>
     <string name="legal_privacy_s3_body_foss">The FOSS edition declares no internet permission and excludes all Google Play Services and Firebase SDKs.</string>
     <string name="legal_privacy_s4_title">4. Account &amp; Data Deletion</string>
-    <string name="legal_privacy_s4_body_play">You can permanently delete your cloud account and all synced cloud backups anytime via Settings → Account → Delete Account. Local on-device decks can be exported to Anki .apkg or deleted anytime.</string>
+    <string name="legal_privacy_s4_body_play">Permanently delete your cloud account and synced backups anytime via Settings → Account → Delete Account or https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#occludeck. Full privacy policy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#occludeck</string>
     <string name="legal_privacy_s4_body_foss">You retain full control over local backups through .apkg and JSON export.</string>
     <string name="legal_terms_s1_title">1. Software License</string>
     <string name="legal_terms_s1_body">OccluDeck is open-source software licensed under the Apache License, Version 2.0. You may inspect, build, and export your study content without proprietary lock-in.</string>

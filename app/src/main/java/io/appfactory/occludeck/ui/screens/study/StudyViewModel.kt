@@ -1,6 +1,7 @@
 package io.appfactory.occludeck.ui.screens.study
 
 import android.content.Context
+import android.database.sqlite.SQLiteException
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
@@ -17,7 +18,9 @@ import io.appfactory.occludeck.domain.vision.VoiceGrader
 import io.appfactory.occludeck.platform.AppLocaleManager
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.VoiceIO
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -163,6 +166,7 @@ class StudyViewModel(
     val state: StateFlow<StudyUiState> = _state.asStateFlow()
     private val voiceHelper = VoiceRecallHelper(container.context, voiceIO, _state) { rate(it) }
     private var ratingInProgress = false
+    private var loadJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -208,30 +212,39 @@ class StudyViewModel(
     }
 
     private fun loadNext(deckId: Long?, preserveFlipped: Boolean = false) {
-        viewModelScope.launch { loadNextSuspend(deckId, preserveFlipped) }
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch { loadNextSuspend(deckId, preserveFlipped) }
     }
 
     private suspend fun loadNextSuspend(deckId: Long?, preserveFlipped: Boolean = false) {
         _state.update { it.copy(loading = true) }
-        val next = withContext(Dispatchers.IO) { container.repository.nextCard(deckId) }
-        val remaining = withContext(Dispatchers.IO) { container.repository.remaining(deckId) }
-        val bmp = next?.imagePath?.let { path -> withContext(Dispatchers.IO) { container.images.load(path) } }
-        val intervals = next?.let { container.repository.previewIntervals(it) }.orEmpty()
-        val showFlipped = preserveFlipped && next != null
-        savedStateHandle[KEY_FLIPPED] = showFlipped
-        _state.update { cur ->
-            cur.copy(
-                currentCard = next,
-                cardBitmap = bmp,
-                flipped = showFlipped,
-                remaining = remaining,
-                intervals = intervals,
-                loading = false,
-                voice = cur.voice.copy(listening = false, transcript = "", suggestedRating = null, notice = null),
-            )
-        }
-        if (_state.value.voice.active && next != null) {
-            voiceIO.speak(CardFaces.spokenQuestion(next)) { }
+        try {
+            val next = withContext(Dispatchers.IO) { container.repository.nextCard(deckId) }
+            val remaining = withContext(Dispatchers.IO) { container.repository.remaining(deckId) }
+            val bmp = next?.imagePath?.let { path -> withContext(Dispatchers.IO) { container.images.load(path) } }
+            val intervals = next?.let { container.repository.previewIntervals(it) }.orEmpty()
+            val showFlipped = preserveFlipped && next != null
+            savedStateHandle[KEY_FLIPPED] = showFlipped
+            _state.update { cur ->
+                cur.copy(
+                    currentCard = next,
+                    cardBitmap = bmp,
+                    flipped = showFlipped,
+                    remaining = remaining,
+                    intervals = intervals,
+                    loading = false,
+                    voice = cur.voice.copy(listening = false, transcript = "", suggestedRating = null, notice = null),
+                )
+            }
+            if (_state.value.voice.active && next != null) {
+                voiceIO.speak(CardFaces.spokenQuestion(next)) { }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: SQLiteException) {
+            _state.update { it.copy(loading = false) }
+        } catch (_: RuntimeException) {
+            _state.update { it.copy(loading = false) }
         }
     }
 
@@ -258,6 +271,12 @@ class StudyViewModel(
                     )
                 }
                 loadNextSuspend(_state.value.selectedDeckId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SQLiteException) {
+                _state.update { it.copy(loading = false) }
+            } catch (_: RuntimeException) {
+                _state.update { it.copy(loading = false) }
             } finally {
                 ratingInProgress = false
             }
@@ -270,7 +289,15 @@ class StudyViewModel(
         val nextHideAll = !card.hideAll
         _state.update { it.copy(currentCard = card.copy(hideAll = nextHideAll)) }
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { container.repository.setGroupHideAll(card.groupId, nextHideAll) }
+            try {
+                withContext(Dispatchers.IO) { container.repository.setGroupHideAll(card.groupId, nextHideAll) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SQLiteException) {
+                // Keep UI responsive; DB write failed safely
+            } catch (_: RuntimeException) {
+                // Ignore unexpected persistence error safely
+            }
         }
     }
 

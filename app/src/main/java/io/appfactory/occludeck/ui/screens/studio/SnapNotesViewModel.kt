@@ -1,5 +1,6 @@
 package io.appfactory.occludeck.ui.screens.studio
 
+import android.database.sqlite.SQLiteException
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -20,6 +21,7 @@ import io.appfactory.occludeck.domain.vision.DuplicateDetector
 import io.appfactory.occludeck.platform.AppLocaleManager
 import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.VisionMode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -31,6 +33,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 
 data class NotePageItem(val id: Int, val label: String, val imagePath: String)
 
@@ -143,21 +146,31 @@ class SnapNotesViewModel(
 
     fun addDemoLectureNote() {
         viewModelScope.launch {
-            val path = withContext(Dispatchers.IO) { container.images.saveBitmap(renderDemoNotesBitmap()) }
-            val sampleText =
-                listOf(
-                    "FSRS-5: Predicts recall probability using stability and difficulty.",
-                    "Mitochondria produces ATP through oxidative phosphorylation.",
-                    "Action potential depolarization is driven by rapid **sodium** influx.",
-                ).joinToString("\n")
-            _state.update { cur ->
-                val item = NotePageItem(nextPageId++, str(R.string.snap_msg_demo_page_label), path)
-                cur.copy(
-                    pages = (cur.pages + item).take(MAX_BATCH_PAGES),
-                    pastedNotes = if (cur.pastedNotes.isBlank()) sampleText else cur.pastedNotes,
-                )
+            try {
+                val path = withContext(Dispatchers.IO) { container.images.saveBitmap(renderDemoNotesBitmap()) }
+                val sampleText =
+                    listOf(
+                        "FSRS-5: Predicts recall probability using stability and difficulty.",
+                        "Mitochondria produces ATP through oxidative phosphorylation.",
+                        "Action potential depolarization is driven by rapid **sodium** influx.",
+                    ).joinToString("\n")
+                _state.update { cur ->
+                    val item = NotePageItem(nextPageId++, str(R.string.snap_msg_demo_page_label), path)
+                    cur.copy(
+                        pages = (cur.pages + item).take(MAX_BATCH_PAGES),
+                        pastedNotes = if (cur.pastedNotes.isBlank()) sampleText else cur.pastedNotes,
+                    )
+                }
+                persistState()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: OutOfMemoryError) {
+                _state.update { it.copy(statusMessage = str(R.string.snap_msg_no_drafts)) }
+            } catch (_: IOException) {
+                _state.update { it.copy(statusMessage = str(R.string.snap_msg_no_drafts)) }
+            } catch (_: RuntimeException) {
+                _state.update { it.copy(statusMessage = str(R.string.snap_msg_no_drafts)) }
             }
-            persistState()
         }
     }
 
@@ -171,37 +184,55 @@ class SnapNotesViewModel(
                 _state.update {
                     it.copy(processing = true, processedPages = 0, totalPages = pages.size, drafts = emptyList())
                 }
-                val rawDrafts = mutableListOf<DraftCard>()
-                if (cur.pastedNotes.isNotBlank()) {
-                    rawDrafts += withContext(Dispatchers.Default) { AtomicCardGenerator.generate(cur.pastedNotes) }
-                }
-                pages.forEachIndexed { index, page ->
-                    ensureActive()
-                    rawDrafts +=
-                        withContext(Dispatchers.Default) {
-                            val bmp = container.images.load(page.imagePath) ?: return@withContext emptyList()
-                            try {
-                                AtomicCardGenerator.generate(container.vision.analyze(bmp, VisionMode.NOTES).fullText)
-                            } finally {
-                                if (!bmp.isRecycled) bmp.recycle()
-                            }
+                try {
+                    val rawDrafts = mutableListOf<DraftCard>()
+                    if (cur.pastedNotes.isNotBlank()) {
+                        rawDrafts += withContext(Dispatchers.Default) { AtomicCardGenerator.generate(cur.pastedNotes) }
+                    }
+                    pages.forEachIndexed { index, page ->
+                        ensureActive()
+                        val bmp = withContext(Dispatchers.IO) { container.images.load(page.imagePath) }
+                        if (bmp != null) {
+                            rawDrafts +=
+                                try {
+                                    withContext(Dispatchers.Default) {
+                                        AtomicCardGenerator.generate(
+                                            container.vision.analyze(bmp, VisionMode.NOTES).fullText,
+                                        )
+                                    }
+                                } finally {
+                                    if (!bmp.isRecycled) bmp.recycle()
+                                }
                         }
-                    _state.update { it.copy(processedPages = index + 1) }
+                        _state.update { it.copy(processedPages = index + 1) }
+                    }
+                    val existingFronts = withContext(Dispatchers.IO) { container.cards.allFronts() }
+                    val marked =
+                        withContext(Dispatchers.Default) {
+                            DuplicateDetector.markDuplicates(rawDrafts, existingFronts)
+                        }
+                    val selections = marked.mapIndexed { idx, d -> DraftSelection(idx + 1, d, !d.isDuplicate) }
+                    val dupCount = selections.count { it.draft.isDuplicate }
+                    val msg =
+                        if (selections.isEmpty()) {
+                            str(R.string.snap_msg_no_drafts)
+                        } else {
+                            str(R.string.snap_msg_generated, selections.size, dupCount)
+                        }
+                    _state.update { it.copy(processing = false, drafts = selections, statusMessage = msg) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: OutOfMemoryError) {
+                    _state.update { it.copy(processing = false, statusMessage = str(R.string.snap_msg_no_drafts)) }
+                } catch (_: IOException) {
+                    _state.update { it.copy(processing = false, statusMessage = str(R.string.snap_msg_no_drafts)) }
+                } catch (_: SQLiteException) {
+                    _state.update { it.copy(processing = false, statusMessage = str(R.string.snap_msg_no_drafts)) }
+                } catch (_: RuntimeException) {
+                    _state.update { it.copy(processing = false, statusMessage = str(R.string.snap_msg_no_drafts)) }
+                } finally {
+                    _state.update { it.copy(processing = false) }
                 }
-                val existingFronts = withContext(Dispatchers.IO) { container.cards.allFronts() }
-                val marked =
-                    withContext(Dispatchers.Default) {
-                        DuplicateDetector.markDuplicates(rawDrafts, existingFronts)
-                    }
-                val selections = marked.mapIndexed { idx, d -> DraftSelection(idx + 1, d, !d.isDuplicate) }
-                val dupCount = selections.count { it.draft.isDuplicate }
-                val msg =
-                    if (selections.isEmpty()) {
-                        str(R.string.snap_msg_no_drafts)
-                    } else {
-                        str(R.string.snap_msg_generated, selections.size, dupCount)
-                    }
-                _state.update { it.copy(processing = false, drafts = selections, statusMessage = msg) }
             }
     }
 
@@ -215,27 +246,35 @@ class SnapNotesViewModel(
         val chosen = cur.drafts.filter { it.selected }.map { it.draft }
         if (chosen.isEmpty()) return
         viewModelScope.launch {
-            val added =
-                withContext(Dispatchers.IO) {
-                    val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(str(R.string.snap_default_deck))
-                    addDraftsToDeck(deckId, chosen, container.cards)
+            try {
+                val added =
+                    withContext(Dispatchers.IO) {
+                        val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(str(R.string.snap_default_deck))
+                        addDraftsToDeck(deckId, chosen, container.cards)
+                    }
+                _state.update {
+                    it.copy(
+                        drafts = emptyList(),
+                        pages = emptyList(),
+                        pastedNotes = "",
+                        statusMessage = str(R.string.snap_msg_added_cards, added),
+                    )
                 }
-            _state.update {
-                it.copy(
-                    drafts = emptyList(),
-                    pages = emptyList(),
-                    pastedNotes = "",
-                    statusMessage = str(R.string.snap_msg_added_cards, added),
-                )
+                persistState()
+                onSaved()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SQLiteException) {
+                _state.update { it.copy(statusMessage = str(R.string.snap_msg_no_drafts)) }
+            } catch (_: RuntimeException) {
+                _state.update { it.copy(statusMessage = str(R.string.snap_msg_no_drafts)) }
             }
-            persistState()
-            onSaved()
         }
     }
 
     private fun persistState() {
         val s = _state.value
-        savedStateHandle[KEY_NOTES] = s.pastedNotes
+        savedStateHandle[KEY_NOTES] = s.pastedNotes.take(MAX_SAVED_NOTES_CHARS)
         savedStateHandle[KEY_DECK_ID] = s.targetDeckId
         val arr = JSONArray()
         s.pages.forEach { p ->
@@ -246,6 +285,7 @@ class SnapNotesViewModel(
 
     companion object {
         const val MAX_BATCH_PAGES = 20
+        private const val MAX_SAVED_NOTES_CHARS = 32_768
         private const val KEY_PAGES = "snap_pages"
         private const val KEY_NOTES = "snap_notes"
         private const val KEY_DECK_ID = "snap_deck_id"

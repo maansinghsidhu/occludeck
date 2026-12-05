@@ -41,22 +41,30 @@ class FossVisionEngine(private val context: Context) : DiagramVisionEngine {
 
     private fun detectBoxes(bitmap: Bitmap): List<OcrWord> {
         val scale = (MAX_DETECT_DIM.toFloat() / maxOf(bitmap.width, bitmap.height)).coerceAtMost(1f)
+        val scaledW = (bitmap.width * scale).toInt().coerceAtLeast(1)
+        val scaledH = (bitmap.height * scale).toInt().coerceAtLeast(1)
         val small =
             if (scale < 1f) {
-                Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true)
+                Bitmap.createScaledBitmap(bitmap, scaledW, scaledH, true)
             } else {
                 bitmap
             }
-        val w = small.width
-        val h = small.height
-        val pixels = IntArray(w * h)
-        small.getPixels(pixels, 0, w, 0, 0, w, h)
-        val luma =
-            IntArray(w * h) {
-                val p = pixels[it]
-                ((p shr 16 and 0xFF) * 299 + (p shr 8 and 0xFF) * 587 + (p and 0xFF) * 114) / 1000
+        return try {
+            val w = small.width
+            val h = small.height
+            val pixels = IntArray(w * h)
+            small.getPixels(pixels, 0, w, 0, 0, w, h)
+            val luma =
+                IntArray(w * h) {
+                    val p = pixels[it]
+                    ((p shr 16 and 0xFF) * 299 + (p shr 8 and 0xFF) * 587 + (p and 0xFF) * 114) / 1000
+                }
+            TextRegionDetector.detect(luma, w, h)
+        } finally {
+            if (small !== bitmap && !small.isRecycled) {
+                small.recycle()
             }
-        return TextRegionDetector.detect(luma, w, h)
+        }
     }
 
     private fun ensureApi(): TessBaseAPI? = synchronized(lock) {

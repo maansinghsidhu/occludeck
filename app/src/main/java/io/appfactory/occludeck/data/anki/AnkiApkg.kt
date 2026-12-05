@@ -341,9 +341,12 @@ class ApkgImporter(
 
     private fun extract(tmp: File, input: InputStream) {
         var total = 0L
+        var entryCount = 0
         ZipInputStream(input.buffered()).use { zip ->
             var entry = zip.nextEntry
             while (entry != null) {
+                entryCount++
+                require(entryCount <= MAX_ENTRY_COUNT) { "Package contains too many entries" }
                 val safeName = entry.name.takeIf { !entry.isDirectory && isSafeEntryName(it) }
                 if (safeName != null) {
                     total = copyZipEntry(zip, File(tmp, safeName), total)
@@ -403,7 +406,9 @@ class ApkgImporter(
     }
 
     private fun buildMediaLookup(tmp: File): Map<String, File> {
-        val raw = File(tmp, "media").takeIf { it.exists() }?.readText().orEmpty().ifBlank { "{}" }
+        val mediaFile = File(tmp, "media")
+        if (!mediaFile.exists() || mediaFile.length() > MAX_MEDIA_JSON_BYTES) return emptyMap()
+        val raw = mediaFile.readText().ifBlank { "{}" }
         return runCatching {
             val mediaMap = JSONObject(raw)
             val fileByName = mutableMapOf<String, File>()
@@ -510,6 +515,8 @@ class ApkgImporter(
         const val BUFFER = 16 * 1024
         const val BATCH_SIZE = 250
         const val MAX_TOTAL_BYTES = 150L * 1024 * 1024
+        const val MAX_ENTRY_COUNT = 10_000
+        const val MAX_MEDIA_JSON_BYTES = 16L * 1024 * 1024
     }
 
     private class NoteRow(val guid: String, val mid: Long, val fields: List<String>, val data: String)

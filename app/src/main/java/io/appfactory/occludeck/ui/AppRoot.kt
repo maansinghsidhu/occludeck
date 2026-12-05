@@ -116,8 +116,13 @@ private class AppControllers(
 )
 
 @Composable
-private fun rememberAppControllers(container: AppContainer): AppControllers {
-    val scopeKey = remember(container) { System.identityHashCode(container).toString() }
+private fun rememberAppControllers(container: AppContainer, useStableKeys: Boolean): AppControllers {
+    val scopeKey =
+        if (useStableKeys) {
+            "app"
+        } else {
+            remember(container) { System.identityHashCode(container).toString() }
+        }
     val desk: DeskViewModel = viewModel(key = "desk_$scopeKey") { DeskViewModel(container) }
     val study: StudyViewModel =
         viewModel(key = "study_$scopeKey") {
@@ -152,7 +157,7 @@ fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-    val controllers = rememberAppControllers(resolvedContainer)
+    val controllers = rememberAppControllers(resolvedContainer, useStableKeys = container == null)
 
     val pendingLaunch by resolvedContainer.launchTarget.collectAsStateWithLifecycle()
     LaunchedEffect(pendingLaunch) {
@@ -249,7 +254,10 @@ private fun NavGraphBuilder.primaryTabRoutes(
     composable(Routes.DESK) {
         DeskScreen(
             controller = controllers.desk,
-            onStudyAll = { navController.navigateSingleTop(Routes.study()) },
+            onStudyAll = {
+                controllers.study.selectDeck(null)
+                navController.navigateSingleTop(Routes.study())
+            },
             onStudyDeck = { id -> navController.navigate(Routes.study(id)) },
             onOpenDeck = { id ->
                 val name = controllers.desk.state.value.decks.firstOrNull { it.id == id }?.name ?: "Deck"

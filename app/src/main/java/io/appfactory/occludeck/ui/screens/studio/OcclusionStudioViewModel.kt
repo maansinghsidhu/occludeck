@@ -1,5 +1,6 @@
 package io.appfactory.occludeck.ui.screens.studio
 
+import android.database.sqlite.SQLiteException
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -17,6 +18,7 @@ import io.appfactory.occludeck.platform.AppTier
 import io.appfactory.occludeck.platform.DemoDiagram
 import io.appfactory.occludeck.platform.DemoDiagrams
 import io.appfactory.occludeck.platform.VisionMode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 data class OcclusionStudioUiState(
     val imagePath: String? = null,
@@ -117,20 +120,30 @@ class OcclusionStudioViewModel(
     fun loadImagePath(path: String, suggestedTitle: String = "") {
         viewModelScope.launch {
             _state.update { it.copy(busy = true) }
-            val bmp = withContext(Dispatchers.IO) { container.images.load(path) }
-            _state.update {
-                it.copy(
-                    imagePath = if (bmp != null) path else null,
-                    bitmap = bmp,
-                    title = suggestedTitle.ifBlank { it.title },
-                    masks = emptyList(),
-                    undoStack = emptyList(),
-                    selectedMaskId = null,
-                    busy = false,
-                    statusMessage = if (bmp == null) str(R.string.studio_msg_load_failed) else null,
-                )
+            try {
+                val bmp = withContext(Dispatchers.IO) { container.images.load(path) }
+                _state.update {
+                    it.copy(
+                        imagePath = if (bmp != null) path else null,
+                        bitmap = bmp,
+                        title = suggestedTitle.ifBlank { it.title },
+                        masks = emptyList(),
+                        undoStack = emptyList(),
+                        selectedMaskId = null,
+                        busy = false,
+                        statusMessage = if (bmp == null) str(R.string.studio_msg_load_failed) else null,
+                    )
+                }
+                persistSavedState()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: OutOfMemoryError) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
+            } catch (_: IOException) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
+            } catch (_: RuntimeException) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
             }
-            persistSavedState()
         }
     }
 
@@ -149,25 +162,35 @@ class OcclusionStudioViewModel(
     fun loadDemo(diagram: DemoDiagram) {
         viewModelScope.launch {
             _state.update { it.copy(busy = true) }
-            val (path, bmp) =
-                withContext(Dispatchers.IO) {
-                    val (rendered, _) = DemoDiagrams.render(diagram)
-                    container.images.saveBitmap(rendered) to rendered
+            try {
+                val (path, bmp) =
+                    withContext(Dispatchers.IO) {
+                        val (rendered, _) = DemoDiagrams.render(diagram)
+                        container.images.saveBitmap(rendered) to rendered
+                    }
+                val localizedTitle = str(diagram.titleRes)
+                _state.update {
+                    it.copy(
+                        imagePath = path,
+                        bitmap = bmp,
+                        title = localizedTitle,
+                        masks = emptyList(),
+                        undoStack = emptyList(),
+                        selectedMaskId = null,
+                        busy = false,
+                        statusMessage = str(R.string.studio_msg_demo_loaded, localizedTitle),
+                    )
                 }
-            val localizedTitle = str(diagram.titleRes)
-            _state.update {
-                it.copy(
-                    imagePath = path,
-                    bitmap = bmp,
-                    title = localizedTitle,
-                    masks = emptyList(),
-                    undoStack = emptyList(),
-                    selectedMaskId = null,
-                    busy = false,
-                    statusMessage = str(R.string.studio_msg_demo_loaded, localizedTitle),
-                )
+                persistSavedState()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: OutOfMemoryError) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
+            } catch (_: IOException) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
+            } catch (_: RuntimeException) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
             }
-            persistSavedState()
         }
     }
 
@@ -177,22 +200,30 @@ class OcclusionStudioViewModel(
         if (cur.tier != AppTier.PRO) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, statusMessage = str(R.string.studio_msg_scanning)) }
-            val result = withContext(Dispatchers.Default) { container.vision.analyze(bmp, VisionMode.DIAGRAM) }
-            val detected = LabelMerger.toMasks(result.words, merge = true)
-            _state.update { s ->
-                if (detected.isEmpty()) {
-                    s.copy(busy = false, statusMessage = str(R.string.studio_msg_no_boxes, result.engineName))
-                } else {
-                    s.copy(
-                        undoStack = s.undoStack + listOf(s.masks),
-                        masks = detected,
-                        selectedMaskId = detected.firstOrNull()?.id,
-                        busy = false,
-                        statusMessage = str(R.string.studio_msg_auto_occluded, detected.size, result.engineName),
-                    )
+            try {
+                val result = withContext(Dispatchers.Default) { container.vision.analyze(bmp, VisionMode.DIAGRAM) }
+                val detected = LabelMerger.toMasks(result.words, merge = true)
+                _state.update { s ->
+                    if (detected.isEmpty()) {
+                        s.copy(busy = false, statusMessage = str(R.string.studio_msg_no_boxes, result.engineName))
+                    } else {
+                        s.copy(
+                            undoStack = s.undoStack + listOf(s.masks),
+                            masks = detected,
+                            selectedMaskId = detected.firstOrNull()?.id,
+                            busy = false,
+                            statusMessage = str(R.string.studio_msg_auto_occluded, detected.size, result.engineName),
+                        )
+                    }
                 }
+                persistSavedState()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: OutOfMemoryError) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
+            } catch (_: RuntimeException) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
             }
-            persistSavedState()
         }
     }
 
@@ -207,19 +238,29 @@ class OcclusionStudioViewModel(
         if (cur.masks.isEmpty()) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true) }
-            val created =
-                withContext(Dispatchers.IO) {
-                    val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(str(R.string.studio_default_deck))
-                    container.cards.addOcclusion(
-                        deckId = deckId,
-                        imagePath = path,
-                        masks = cur.masks,
-                        title = cur.title.ifBlank { str(R.string.studio_msg_default_title) },
-                        hideAll = cur.hideAll,
-                    )
+            try {
+                val created =
+                    withContext(Dispatchers.IO) {
+                        val deckId = cur.targetDeckId ?: container.decks.getOrCreateDeck(str(R.string.studio_default_deck))
+                        container.cards.addOcclusion(
+                            deckId = deckId,
+                            imagePath = path,
+                            masks = cur.masks,
+                            title = cur.title.ifBlank { str(R.string.studio_msg_default_title) },
+                            hideAll = cur.hideAll,
+                        )
+                    }
+                _state.update {
+                    it.copy(busy = false, statusMessage = str(R.string.studio_msg_saved_cards, created.size))
                 }
-            _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_saved_cards, created.size)) }
-            onSaved(created.size)
+                onSaved(created.size)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SQLiteException) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
+            } catch (_: RuntimeException) {
+                _state.update { it.copy(busy = false, statusMessage = str(R.string.studio_msg_load_failed)) }
+            }
         }
     }
 

@@ -28,6 +28,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.appfactory.occludeck.domain.model.OcclusionMask
 import io.appfactory.occludeck.domain.model.Rating
 import io.appfactory.occludeck.platform.AppTier
+import io.appfactory.occludeck.platform.VisionMode
 import io.appfactory.occludeck.platform.VoiceIO
 import io.appfactory.occludeck.ui.components.InteractiveOcclusionEditorCanvas
 import io.appfactory.occludeck.ui.screens.study.StudyScreen
@@ -351,6 +352,17 @@ class Wave2RegressionTest {
         waitForText("Desk cleared!")
         assertFalse(viewModel.state.value.flipped)
         composeRule.onNodeWithText("Solo Secret Answer").assertDoesNotExist()
+    }
+
+    @Test
+    fun visionEngine_extremeAspectRatioBitmap_doesNotCrash() {
+        val thin = Bitmap.createBitmap(1, 2048, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+        try {
+            val result = runBlocking { container.vision.analyze(thin, VisionMode.DIAGRAM) }
+            assertNotNull(result)
+        } finally {
+            if (!thin.isRecycled) thin.recycle()
+        }
     }
 
     private fun awaitCondition(timeoutMs: Long = 5_000L, condition: () -> Boolean) {
