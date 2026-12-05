@@ -21,7 +21,8 @@ REC_PID=$!
 
 MAESTRO_EXIT=0
 if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \))" ]; then
-  "${MAESTRO_BIN}" test .maestro/ \
+  mapfile -t FLOWS < <(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) | sort)
+  "${MAESTRO_BIN}" test "${FLOWS[@]}" \
     --format junit \
     --output maestro-artifacts/maestro-report.xml \
     --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
@@ -30,6 +31,22 @@ else
   adb shell monkey -p "${APP_ID}" -c android.intent.category.LAUNCHER 1
   sleep 4
 fi
+
+if [ "${MAESTRO_EXIT}" -ne 0 ]; then
+  adb exec-out screencap -p > maestro-artifacts/failure_screen.png || true
+  adb shell uiautomator dump /sdcard/fail.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/fail.xml maestro-artifacts/failure_ui.xml || true
+fi
+
+# Collect any takeScreenshot PNGs and Maestro debug logs regardless of where Maestro placed them
+mkdir -p maestro-artifacts/debug
+cp -r "${HOME}/.maestro/tests/"* maestro-artifacts/debug/ 2>/dev/null || true
+find .maestro maestro-artifacts/debug -type f -name '*.png' 2>/dev/null | while read -r f; do
+  base="$(basename "$f")"
+  if [[ "$base" =~ ^[0-9]{2}_ ]]; then
+    cp -n "$f" "maestro-artifacts/buttons/${base}" || true
+  fi
+done
 
 adb shell pkill -2 screenrecord || true
 wait "${REC_PID}" || true
