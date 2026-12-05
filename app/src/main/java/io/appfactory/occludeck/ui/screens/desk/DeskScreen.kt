@@ -465,6 +465,7 @@ private fun DeckStackCard(
                         )
                     }
                     DeckOverflowMenu(
+                        deckName = deck.name,
                         menuOpen = menuOpen,
                         onOpenMenu = { menuOpen = true },
                         onDismissMenu = { menuOpen = false },
@@ -480,6 +481,7 @@ private fun DeckStackCard(
 
 @Composable
 private fun DeckOverflowMenu(
+    deckName: String,
     menuOpen: Boolean,
     onOpenMenu: () -> Unit,
     onDismissMenu: () -> Unit,
@@ -491,7 +493,7 @@ private fun DeckOverflowMenu(
         IconButton(onClick = onOpenMenu, modifier = Modifier.size(48.dp)) {
             Icon(
                 Icons.Outlined.MoreVert,
-                contentDescription = stringResource(R.string.desk_cd_deck_options),
+                contentDescription = "${stringResource(R.string.desk_cd_deck_options)} ($deckName)",
             )
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = onDismissMenu) {

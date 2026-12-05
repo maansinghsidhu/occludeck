@@ -42,9 +42,9 @@ appId: io.appfactory.occludeck
 # Create a Cloze card
 - tapOn: "New Card"
 - tapOn: "Cloze"
-- tapOn: ".*c1::\\}\\}"
 - tapOn: "Cloze text.*"
-- inputText: " carries oxygenated blood"
+- inputText: "Artery carries "
+- tapOn: ".*c1::\\}\\}"
 - hideKeyboard
 - tapOn: "Save Card"
 - extendedWaitUntil:
@@ -57,9 +57,7 @@ appId: io.appfactory.occludeck
     element: "Neurology"
     direction: DOWN
     centerElement: true
-- tapOn:
-    text: "Deck options"
-    rightOf: "Neurology"
+- tapOn: "Deck options \\(Neurology\\)"
 - tapOn: "Rename"
 - assertVisible: "Rename Deck"
 - tapOn: "Remove"
@@ -128,9 +126,7 @@ appId: io.appfactory.occludeck
 - extendedWaitUntil:
     visible: "Neuro Anatomy"
     timeout: 5000
-- tapOn:
-    text: "Deck options"
-    rightOf: "Neuro Anatomy"
+- tapOn: "Deck options \\(Neuro Anatomy\\)"
 - tapOn: "Delete"
 - assertVisible: "Delete \"Neuro Anatomy\"?"
 - tapOn: "Delete"
