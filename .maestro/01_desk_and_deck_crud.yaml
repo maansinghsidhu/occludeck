@@ -42,7 +42,7 @@ appId: io.appfactory.occludeck
 # Create a Cloze card
 - tapOn: "New Card"
 - tapOn: "Cloze"
-- tapOn: ".*c1::.*"
+- tapOn: ".*c1::\\}\\}"
 - tapOn: "Cloze text.*"
 - inputText: " carries oxygenated blood"
 - hideKeyboard

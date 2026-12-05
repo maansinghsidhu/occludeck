@@ -103,7 +103,7 @@ appId: io.appfactory.occludeck
     timeout: 5000
 - tapOn: "Voice"
 - extendedWaitUntil:
-    visible: "Voice-Recall Grading (Pro)"
+    visible: "VOICE-RECALL GRADING.*"
     timeout: 5000
 - tapOn: "Type spoken answer"
 - inputText: "FSRS"
