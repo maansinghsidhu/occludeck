@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -139,6 +140,7 @@ private fun CardComposerBody(
                 Text(stringResource(hintRes))
             },
             minLines = 3,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth(),
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -160,6 +162,7 @@ private fun CardComposerBody(
                 )
             },
             minLines = 2,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
             trailingIcon = {
                 if (back.isNotEmpty()) {
                     IconButton(onClick = { onBackChange("") }) {

@@ -101,9 +101,7 @@ appId: io.appfactory.occludeck
 - assertVisible: "Axon"
 - takeScreenshot: maestro-artifacts/buttons/08_deck_detail_search_filter
 - tapOn: "All"
-- tapOn: "Search cards or labels"
-- eraseText: 6
-- hideKeyboard
+- tapOn: "Remove"
 
 # Edit card inside Deck Detail
 - tapOn: "Edit card"
