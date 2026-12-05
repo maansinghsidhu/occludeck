@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.MoreVert
@@ -564,6 +565,13 @@ private fun DeckNameDialog(
                 onValueChange = { name = it },
                 label = { Text(stringResource(R.string.desk_field_deck_name)) },
                 singleLine = true,
+                trailingIcon = {
+                    if (name.isNotEmpty()) {
+                        IconButton(onClick = { name = "" }) {
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_remove))
+                        }
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
         },

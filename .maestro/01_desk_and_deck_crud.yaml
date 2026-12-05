@@ -62,9 +62,10 @@ appId: io.appfactory.occludeck
     rightOf: "Neurology"
 - tapOn: "Rename"
 - assertVisible: "Rename Deck"
+- tapOn: "Remove"
 - tapOn: "Deck name"
-- eraseText: 15
 - inputText: "Neuro Anatomy"
+- hideKeyboard
 - tapOn: "Save"
 - extendedWaitUntil:
     visible: "Neuro Anatomy"
@@ -107,8 +108,8 @@ appId: io.appfactory.occludeck
 # Edit card inside Deck Detail
 - tapOn: "Edit card"
 - assertVisible: "Edit Index Card"
+- tapOn: "Remove"
 - tapOn: "Back answer"
-- eraseText: 15
 - inputText: "Long nerve fiber"
 - hideKeyboard
 - tapOn: "Update"
