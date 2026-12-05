@@ -503,4 +503,7 @@
     <string name="snap_msg_generated">Generated %1$d atomic card(s) (%2$d duplicate flagged)</string>
     <string name="snap_msg_cancelled">Batch cancelled</string>
     <string name="snap_msg_added_cards">Added %1$d atomic card(s) to deck</string>
+    <string name="stats_decimal_days_suffix">%1$sd</string>
+    <string name="card_occlusion_default_prompt">What is hidden under the mask?</string>
+    <string name="card_occlusion_default_label">Label</string>
 </resources>

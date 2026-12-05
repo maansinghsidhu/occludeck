@@ -667,9 +667,10 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
 }
 
 private fun launchRateApp(context: Context, isPlay: Boolean, onShowMessage: (String) -> Unit) {
+    val pkg = context.packageName
     val primaryUri =
         if (isPlay) {
-            Uri.parse("market://details?id=io.appfactory.occludeck")
+            Uri.parse("market://details?id=$pkg")
         } else {
             Uri.parse("https://github.com/maansinghsidhu/occludeck")
         }
@@ -679,7 +680,7 @@ private fun launchRateApp(context: Context, isPlay: Boolean, onShowMessage: (Str
             val web =
                 Intent(
                     Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=io.appfactory.occludeck"),
+                    Uri.parse("https://play.google.com/store/apps/details?id=$pkg"),
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching { context.startActivity(web) }.onFailure {
                 onShowMessage(context.getString(R.string.settings_error_store_browser))

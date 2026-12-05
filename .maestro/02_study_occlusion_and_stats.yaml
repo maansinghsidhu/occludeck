@@ -1,0 +1,87 @@
+appId: io.appfactory.occludeck
+---
+# Flow 2: Study Queue, Voice Pro Gate, Flip, All 4 Ratings, Deck Scope Switch, Desk Cleared, Stats Telemetry & Heatmap
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Welcome to OccluDeck"
+    timeout: 15000
+
+# Create a 1-card deck so we can verify Desk Cleared -> Retention Stats end-to-end
+- tapOn: "New Deck"
+- tapOn: "Deck name"
+- inputText: "Solo Test"
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: "Solo Test"
+    timeout: 5000
+
+- scrollUntilVisible:
+    element: "Solo Test"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Solo Test"
+- extendedWaitUntil:
+    visible: "Study This Deck"
+    timeout: 5000
+- tapOn: "Card"
+- tapOn: "Front prompt.*"
+- inputText: "Mitochondria role"
+- tapOn: "Back answer"
+- inputText: "ATP synthesis"
+- hideKeyboard
+- tapOn: "Save Card"
+- extendedWaitUntil:
+    visible: "Mitochondria role"
+    timeout: 5000
+- tapOn: "Study This Deck"
+- extendedWaitUntil:
+    visible: "Show Answer"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/12_study_front
+
+# Verify Voice Pro gate on Free tier
+- tapOn: "Voice Pro"
+- assertVisible: "Hands-Free Voice Recall (Pro)"
+- takeScreenshot: maestro-artifacts/buttons/13_study_voice_pro_dialog
+- tapOn: "Not now"
+
+# Flip & grade Solo Test card -> Desk Cleared!
+- tapOn: "Show Answer"
+- assertVisible: "ATP synthesis"
+- assertVisible: "Good"
+- takeScreenshot: maestro-artifacts/buttons/14_study_answer_revealed
+- tapOn: "Good"
+- extendedWaitUntil:
+    visible: "Desk cleared!"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/15_study_desk_cleared
+
+# Jump to Retention Stats from Desk Cleared
+- tapOn: "Retention Stats"
+- assertVisible: "FSRS-5 Retention & Streaks"
+- assertVisible: "1 lifetime reviews.*"
+- takeScreenshot: maestro-artifacts/buttons/16_stats_telemetry
+
+- scrollUntilVisible:
+    element: "RATING DISTRIBUTION"
+    direction: DOWN
+    centerElement: true
+- assertVisible: "84-DAY STUDY HEATMAP"
+- assertVisible: "RATING DISTRIBUTION"
+- takeScreenshot: maestro-artifacts/buttons/17_stats_heatmap_curve
+
+# Return to Study and switch scope to All Decks / Welcome to OccluDeck
+- tapOn: "Study"
+- tapOn: "Solo Test · 0 left"
+- tapOn: "All Decks"
+- extendedWaitUntil:
+    visible: "Show Answer"
+    timeout: 10000
+- tapOn: "Show Answer"
+- tapOn: "Easy"
+- extendedWaitUntil:
+    visible: "Show Answer"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/18_study_after_easy_next_card

@@ -148,7 +148,12 @@ private fun WidgetBody(card: Card?, remaining: Int, flipped: Boolean, intervals:
                         modifier = GlanceModifier.fillMaxWidth().height(110.dp),
                     )
                 }
-                val shown = if (flipped) CardFaces.answer(card) else CardFaces.question(card)
+                val shown =
+                    if (flipped) {
+                        CardFaces.answer(card, context.getString(R.string.card_occlusion_default_label))
+                    } else {
+                        CardFaces.question(card, context.getString(R.string.card_occlusion_default_prompt))
+                    }
                 val bodyColor = if (flipped) CrimsonColor else TextColor
                 Text(
                     MarkdownParser.toPlainText(shown),

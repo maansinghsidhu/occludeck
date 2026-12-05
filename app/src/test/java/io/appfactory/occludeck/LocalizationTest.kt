@@ -53,7 +53,9 @@ class LocalizationTest {
 
     @Test
     fun allTwelveTargetLocalesResolveCoreStringsWithoutFormatErrors() {
-        val enSettings = AppLocaleManager.createLocalizedContext(appContext, "en").getString(R.string.nav_settings)
+        val enContext = AppLocaleManager.createLocalizedContext(appContext, "en")
+        val enSettings = enContext.getString(R.string.nav_settings)
+        val enOccPrompt = enContext.getString(R.string.card_occlusion_default_prompt)
         for (locale in AppLocaleManager.supportedLocales.filter { it.languageTag != "en" }) {
             val localized = AppLocaleManager.createLocalizedContext(appContext, locale.languageTag)
             val appName = localized.getString(R.string.app_name)
@@ -61,16 +63,26 @@ class LocalizationTest {
             val langTitle = localized.getString(R.string.settings_language_title)
             val showAnswer = localized.getString(R.string.study_btn_show_answer)
             val studyDue = localized.getString(R.string.desk_study_due_cards, 5)
+            val avgStab = localized.getString(R.string.stats_decimal_days_suffix, "4.2")
+            val occPrompt = localized.getString(R.string.card_occlusion_default_prompt)
+            val occLabel = localized.getString(R.string.card_occlusion_default_label)
             val expectedCount = String.format(Locale.forLanguageTag(locale.languageTag), "%d", 5)
             assertFalse("Blank app_name for ${locale.languageTag}", appName.isBlank())
             assertFalse("Blank nav_settings for ${locale.languageTag}", settingsTitle.isBlank())
             assertFalse("Blank settings_language_title for ${locale.languageTag}", langTitle.isBlank())
             assertFalse("Blank study_btn_show_answer for ${locale.languageTag}", showAnswer.isBlank())
+            assertFalse("Blank occLabel for ${locale.languageTag}", occLabel.isBlank())
+            assertTrue("Missing 4.2 in stats_decimal_days_suffix for ${locale.languageTag}", avgStab.contains("4.2"))
             assertTrue(
                 "Missing formatted count in desk_study_due_cards for ${locale.languageTag}",
                 studyDue.contains(expectedCount),
             )
             assertNotEquals("Untranslated nav_settings for ${locale.languageTag}", enSettings, settingsTitle)
+            assertNotEquals(
+                "Untranslated card_occlusion_default_prompt for ${locale.languageTag}",
+                enOccPrompt,
+                occPrompt,
+            )
         }
     }
 }

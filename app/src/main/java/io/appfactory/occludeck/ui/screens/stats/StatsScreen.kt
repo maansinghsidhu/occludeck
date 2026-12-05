@@ -20,6 +20,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,10 +32,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.occludeck.R
@@ -101,7 +104,7 @@ private fun HeroMetricsCard(stats: StudyStatsSnapshot) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             MetricCell(
                 stringResource(R.string.stats_metric_avg_stability),
-                "${"%.1f".format(Locale.US, stats.avgStabilityDays)}d",
+                stringResource(R.string.stats_decimal_days_suffix, "%.1f".format(Locale.US, stats.avgStabilityDays)),
                 Modifier.weight(1f),
             )
             MetricCell(
@@ -240,22 +243,26 @@ private fun ForgettingCurveCard(stats: StudyStatsSnapshot) {
             )
         }
         Spacer(Modifier.height(10.dp))
-        ForgettingCurveCanvas(
-            points = stats.forgettingCurve,
-            avgColor = ink,
-            matureColor = colors.easy,
-            targetColor = colors.again,
-            gridColor = colors.rule,
-        )
-        Spacer(Modifier.height(8.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.stats_curve_0d), style = MaterialTheme.typography.labelSmall)
-            Text(
-                stringResource(R.string.stats_curve_legend),
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.easy,
-            )
-            Text(stringResource(R.string.stats_curve_30d), style = MaterialTheme.typography.labelSmall)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Column {
+                ForgettingCurveCanvas(
+                    points = stats.forgettingCurve,
+                    avgColor = ink,
+                    matureColor = colors.easy,
+                    targetColor = colors.again,
+                    gridColor = colors.rule,
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(R.string.stats_curve_0d), style = MaterialTheme.typography.labelSmall)
+                    Text(
+                        stringResource(R.string.stats_curve_legend),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.easy,
+                    )
+                    Text(stringResource(R.string.stats_curve_30d), style = MaterialTheme.typography.labelSmall)
+                }
+            }
         }
     }
 }

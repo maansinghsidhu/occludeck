@@ -172,7 +172,12 @@ fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null) {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route.orEmpty()
     val showChrome = TopTab.entries.any { currentRoute.startsWith(it.route) }
-    val showMessage: (String) -> Unit = { msg -> coroutineScope.launch { snackbarHostState.showSnackbar(msg) } }
+    val showMessage: (String) -> Unit = { msg ->
+        coroutineScope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(msg)
+        }
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val wideLayout = maxWidth >= 600.dp

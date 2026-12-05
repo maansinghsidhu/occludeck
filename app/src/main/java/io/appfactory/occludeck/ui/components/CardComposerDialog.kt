@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.appfactory.occludeck.R
 import io.appfactory.occludeck.domain.model.CardType
 import io.appfactory.occludeck.domain.text.ClozeEngine
@@ -54,6 +55,8 @@ fun CardComposerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.imePadding(),
+        properties = DialogProperties(decorFitsSystemWindows = false),
         title = {
             Text(
                 stringResource(if (isEditing) R.string.composer_title_edit else R.string.composer_title_new),
@@ -100,7 +103,7 @@ private fun CardComposerBody(
     onBackChange: (String) -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (!isEditing) {

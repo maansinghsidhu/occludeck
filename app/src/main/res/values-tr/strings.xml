@@ -503,4 +503,7 @@
     <string name="snap_msg_generated">%1$d atomik kart oluşturuldu (%2$d kopya işaretlendi)</string>
     <string name="snap_msg_cancelled">Toplu işlem iptal edildi</string>
     <string name="snap_msg_added_cards">Desteye %1$d atomik kart eklendi</string>
+    <string name="stats_decimal_days_suffix">%1$sg</string>
+    <string name="card_occlusion_default_prompt">Maskenin altında ne gizli?</string>
+    <string name="card_occlusion_default_label">Etiket</string>
 </resources>

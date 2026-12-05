@@ -5,20 +5,21 @@ import io.appfactory.occludeck.domain.model.CardType
 
 /** Text shown on each side of a card (Markdown), shared by the study screen, widget and voice mode. */
 object CardFaces {
-    fun question(card: Card): String = when (card.type) {
-        CardType.BASIC -> card.front
-        CardType.CLOZE -> ClozeEngine.render(card.front, card.clozeIndex, revealed = false)
-        CardType.OCCLUSION -> card.front.ifBlank { "What is hidden under the mask?" }
-    }
+    fun question(card: Card, defaultOcclusionPrompt: String = "What is hidden under the mask?"): String =
+        when (card.type) {
+            CardType.BASIC -> card.front
+            CardType.CLOZE -> ClozeEngine.render(card.front, card.clozeIndex, revealed = false)
+            CardType.OCCLUSION -> card.front.ifBlank { defaultOcclusionPrompt }
+        }
 
-    fun answer(card: Card): String = when (card.type) {
+    fun answer(card: Card, defaultLabelPrefix: String = "Label"): String = when (card.type) {
         CardType.BASIC -> card.back
         CardType.CLOZE ->
             ClozeEngine.render(card.front, card.clozeIndex, revealed = true) +
                 if (card.back.isNotBlank()) "\n\n${card.back}" else ""
         CardType.OCCLUSION ->
             card.activeMaskOrNull?.label?.takeIf { it.isNotBlank() }?.let { "==$it==" }
-                ?: "==Label #${card.activeMask}=="
+                ?: "==$defaultLabelPrefix #${card.activeMask}=="
     }
 
     /** The bare expected answer used by hands-free voice grading. */
